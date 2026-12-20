@@ -6,7 +6,7 @@ Windows desktop RPG recorder with the optional **The Watch Tower** Chrome extens
 
 [Privacy](PRIVACY.md) · [Security and publisher setup](SECURITY.md) · [License](LICENSE)
 
-**Source preview.** The public update channel is awaiting its first signature. Wait for the signed release before installing.
+**Signed update manifest.** The public key in publisher.pub verifies the v0.4.6 manifest and future desktop updates.
 
 ## Getting started
 
@@ -18,10 +18,7 @@ Select or create a campaign, choose Player or GM, and confirm permissions with t
 
 Use **Settings → Check for updates**. The installed version is shown at the top of Settings. If a newer release exists, read the notes and choose Yes to install and restart. Canceling leaves your installation unchanged. Check on startup is optional and off by default. Checks try anonymous access first and never install silently.
 
-Public access needs no GitHub login. If the repository is private, choose either option.
-
-- Sign in using a standard Windows installation of [GitHub CLI](https://cli.github.com/) with `gh auth login --hostname github.com --web`. The updater can use the existing CLI login or a GH_TOKEN or GITHUB_TOKEN environment variable. A ChatGPT connection alone does not sign your desktop into GitHub.
-- When prompted by the app, enter a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) limited to flyn28261/the-chronicler-public with **Contents** set to **Read-only**. The app does not save a manually entered token. Never paste a GitHub token or OpenAI key into chat.
+This public channel needs no GitHub credentials. If moving from the private build, install the public ZIP in a new folder once to switch channels.
 
 Use Start.bat in the original v0.4.6 folder for every launch. Updates are blocked while recording or processing. Leave the window open during installation. New desktop files are staged in .updates and checked against the release manifest from GitHub. A changed dependency lock triggers a separate environment and requires internet access. Newer updates require an Ed25519 signature matching the public key pinned in the original installation. The first installation must come from a trusted source.
 
