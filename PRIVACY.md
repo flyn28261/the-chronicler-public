@@ -20,3 +20,7 @@ The Chrome extension remembers the character name by game address in local exten
 - **Sharing** is manual. Review draft recaps for spoilers, personal information and incorrectly attributed events before sharing them.
 
 The project has no central campaign database or built-in analytics. Do not submit recordings, character sheets, API keys, pairing codes, private URLs or unredacted logs in public issues.
+
+## Desktop 0.5.0
+
+The audio test holds short clips in memory for local playback. Listen privately because playback uses the default speakers. The app remembers device names in the campaign folder. Delete audio-devices.json while the app is closed to forget them. Draft edits and backups are unencrypted session files. Copying puts reviewed content on the operating system clipboard, which may keep or synchronize its history.

@@ -56,3 +56,6 @@ ChroniclerPublisher/
 credentials*.json
 secrets*.json
 .env
+audio-devices.json
+player-recap-edited.md
+dist/

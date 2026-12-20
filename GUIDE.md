@@ -44,3 +44,11 @@ For a Discord recap, use **Draft player recap**. Verify names, loot, objectives 
 | Update signature fails | Stay on the working version. Report the version and error without sharing keys, codes, logs or recordings. |
 
 With the app closed, back up %LOCALAPPDATA%\RPGCompanion\campaigns before replacing an installation. A backup contains sensitive session material. Store it privately.
+
+## Audio and sharing in desktop v0.5.0
+
+1. Choose your campaign and confirm recording consent. Under Settings check free space, select the output used by Discord and choose your microphone. Select None if you want only the playback track.
+2. Select **Test audio (5 seconds)** and confirm. Play an approved sound and speak. Listen to each track separately on your default speakers. A signal alone does not establish that the correct device is selected. Close to discard. Actual recordings store device names in audio-devices.json inside the campaign.
+3. After stopping, select the saved session. **Draft player recap** offers to transcribe missing WAV tracks. It asks permission before paid processing. Optional price fields in Settings use your own estimates. Extra synthesis calls may increase the total.
+4. Read the draft against the transcript. Timestamps refer to approximate block starts. Spoken secrets can still appear. Use **Save edits** for a local copy in player-recap-edited.md. Older edits are retained under versions. **Review / copy** can reopen your edits without contacting OpenAI.
+5. Open **Discord messages**. Check each part, select **Reviewed this part**, then **Copy for Discord**. Paste manually and repeat with Next. Message splitting prefers headings and paragraphs and uses a conservative 1,900-unit limit. Remove pings and close markup before copying. The local preview may differ from Discord.

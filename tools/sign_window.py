@@ -8,7 +8,7 @@ def run(ask,confirm):
     stage='checking update.json and release files'
     try:
         f=json.loads((ROOT/'update.json').read_text(encoding='utf8'))
-        if f['version']!='0.4.7' or s.build_feed.build(ROOT,f['notes'])!=f:
+        if f['version']!=s.build_feed.VERSION or s.build_feed.build(ROOT,f['notes'])!=f:
             return 'Release files differ. Stop and check your original Publisher ZIP.'
         folder=Path(os.environ['LOCALAPPDATA'])/'ChroniclerPublisher'
         path=folder/'publisher-private.pem'
@@ -45,8 +45,8 @@ if __name__=='__main__':
     from tkinter import simpledialog,messagebox
     top=tk.Tk()
     top.withdraw()
-    title='The Chronicler 0.4.7'
+    title='The Chronicler ' + s.build_feed.VERSION
     result=run(lambda m:simpledialog.askstring(title,m,show='*',parent=top),
-               lambda:messagebox.askyesno(title,'Sign release 0.4.7? Continue only if you reviewed and trust this release.',parent=top))
+               lambda:messagebox.askyesno(title,f'Sign release {s.build_feed.VERSION}? Continue only if you reviewed and trust this release.',parent=top))
     print(result)
     messagebox.showinfo(title,result,parent=top)

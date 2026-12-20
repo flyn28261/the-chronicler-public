@@ -23,23 +23,23 @@
 
 Target workflow: confirm permissions, pair Foundry if desired, check audio, record locally, stop, generate notes, review and copy for Discord.
 
-- [ ] Generate notes with one click after recording ends.
+- [x] Generate notes with one click after recording ends.
 - [ ] Filter unrelated conversation and table chatter.
 - [ ] Exclude spoken recaps of earlier sessions from current events.
 - [ ] Improve PC and NPC name recognition.
 - [ ] Separate confirmed events from speculation and plans.
 - [ ] Keep spoilers, private information and external lore out of player notes.
-- [ ] Format the recap as Discord Markdown.
-- [ ] Add Copy for Discord without automatically posting.
-- [ ] Split long messages while preserving formatting.
-- [ ] Allow corrections before sharing and save edits.
+- [x] Format the recap as Discord Markdown.
+- [x] Add Copy for Discord without automatically posting.
+- [x] Split long messages while preserving formatting.
+- [x] Allow corrections before sharing and save edits.
 - [x] Show separate microphone and playback meters.
-- [ ] Offer a short recording and playback test.
+- [x] Offer a short recording and playback test.
 - [x] Alert on recording failures.
 - [x] Autosave and recover interrupted sessions.
-- [ ] Remember audio device choices.
+- [x] Remember audio device choices.
 - [ ] Offer opt-in secure key storage.
-- [ ] Estimate processing costs before upload.
+- [x] Estimate processing costs before upload.
 
 ## v0.6 — Foundry
 

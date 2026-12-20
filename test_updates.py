@@ -29,8 +29,8 @@ class Updates(unittest.TestCase):
             f.write_bytes(data)
 
     def newer(self):
-        self.feed["version"]="0.4.10"
-        self.data["updater.py"]=self.data["updater.py"].replace(updater.VERSION.encode(),b"0.4.10")
+        self.feed["version"]="0.5.10"
+        self.data["updater.py"]=self.data["updater.py"].replace(updater.VERSION.encode(),b"0.5.10")
         self.feed["files"]["updater.py"]=updater.digest(self.data["updater.py"])
         proof=sign(self.base,Ed25519PrivateKey.generate(),self.feed)
         self.feed["_proof"]=json.loads(proof.read_text())
@@ -62,7 +62,7 @@ class Updates(unittest.TestCase):
             self.assertIsNone(updater.check("fixture"))
             self.newer()
             with patch.object(updater,"HOME",self.base),patch.object(updater,"fetch",side_effect=lambda name,_: json.dumps(self.feed["_proof"] if name=="release-public.json" else self.feed).encode()):
-                self.assertEqual(updater.check("fixture")["version"],"0.4.10")
+                self.assertEqual(updater.check("fixture")["version"],"0.5.10")
 
     def test_downgrade_blocked(self):
         self.feed["version"]="0.4.4"

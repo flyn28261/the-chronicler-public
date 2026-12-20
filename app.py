@@ -11,6 +11,7 @@ import pyaudiowpatch as pa
 from openai import OpenAI
 import core
 import updater
+import sound_check, recap_review
 import journal_markup
 import foundry_bridge
 from dashboard import Dashboard
@@ -447,9 +448,13 @@ class App:
         )
         refresh.grid(row=6, column=1, sticky="w", padx=(12, 0), pady=5)
         self.locked.append((refresh, "normal"))
-        ttk.Separator(settings).grid(
-            row=7, column=0, columnspan=2, sticky="ew", pady=10
-        )
+        check = ttk.Button(settings, text="Test audio (5 seconds)", command=self.test_audio)
+        check.grid(row=6, column=0, sticky="w")
+        self.locked.append((check, "normal"))
+        self.audio_space = tk.StringVar()
+        ttk.Label(settings,textvariable=self.audio_space,wraplength=560).grid(row=7,column=0,columnspan=2,sticky="w")
+        self.mic.bind("<<ComboboxSelected>>",lambda _:self.show_space())
+
         self.consent = tk.BooleanVar()
         self.upload = tk.BooleanVar()
         self.live = tk.BooleanVar(value=False)
@@ -583,6 +588,7 @@ class App:
         )
         self.ask_btn = self.btn(row, "Ask campaign AI", self.ask, True, "Gold.TButton")
         self.btn(row, "Draft player recap", self.recap, True)
+        self.btn(row, "Review / copy", self.review_recap, True)
         ttk.Label(
             main,
             text="PRIVATE JOURNAL   /   No automatic posting to Discord or Alchemy.",
@@ -655,6 +661,11 @@ class App:
                     self.foundry_status.set(
                         "Capture stopped. Local snapshots retained."
                     )
+                elif kind == "sound_check":
+                    self.samples(val)
+                elif kind == "review_recap":
+                    if val == self.session():
+                        recap_review.review(self.root, val, self.palette, fresh=True)
                 elif kind == "answer":
                     self.text("Ask AI", val)
                     self.tabs.select(3)
@@ -904,10 +915,8 @@ class App:
         ):
             var.set(False)
         self.question.delete(0, "end")
+        self.status.set("Campaign changed. Confirm permissions in Settings and Foundry.")
         self.changed()
-        self.status.set(
-            "Campaign changed. Confirm permissions in Settings and Foundry."
-        )
 
     def copy_pair(self):
         if self.pair_code.get():
@@ -938,7 +947,78 @@ class App:
                 "Foundry data received. Merged fragments may include older values; check in-game before acting."
             )
 
+    def review_recap(self):
+        session = self.session()
+        if session:
+            recap_review.review(self.root, session, self.palette)
+        else:
+            messagebox.showinfo("Player recap","Select a saved session first.")
+
+    def show_space(self):
+        free = shutil.disk_usage(ROOT).free
+        self.audio_space.set(sound_check.space(free, 1 if self.mic.get()=="None" else 2))
+
+    def restore_audio(self):
+        self.show_space()
+        if not self.devices or not self.campaigns:
+            return
+        prefs = sound_check.restore(self.campaign(),self.devices,self.out["values"],self.mic["values"][1:])
+        if prefs is None:
+            self.out.set(self.default_audio[0])
+            self.mic.set(self.default_audio[1])
+        else:
+            self.out.set(prefs[0])
+            self.mic.set(prefs[1])
+            if not all(prefs):
+                self.status.set("Saved device missing or ambiguous. Select devices again before recording.")
+        self.show_space()
+
+    def selected_audio(self):
+        if self.out.get() not in self.devices or self.mic.get() not in self.devices and self.mic.get()!="None":
+            self.tabs.select(4)
+            messagebox.showwarning("Audio","Choose playback and a microphone, or select None to omit your voice.")
+            return []
+        devices = [("output",self.devices[self.out.get()])]
+        if self.mic.get()!="None":
+            devices.append(("mic",self.devices[self.mic.get()]))
+        return devices
+
+    def test_audio(self):
+        if self.busy:
+            return
+        self.show_space()
+        devices = self.selected_audio()
+        if not devices:
+            return
+        if not self.consent.get():
+            messagebox.showinfo("Consent","Confirm everyone's recording consent before testing.")
+            return
+        if not messagebox.askokcancel("Five-second audio check",
+                "Play a sound on your Discord output and speak after clicking OK. "
+                "All output sounds are captured. Clips stay in memory for local playback only."):
+            return
+        self.status.set("Testing audio for five seconds…")
+        self.launch(lambda:self.event("sound_check",sound_check.sample(devices)))
+
+    def samples(self, results):
+        import winsound
+        self.status.set("Audio check complete. Review each track.")
+        box = tk.Toplevel(self.root)
+        box.title("Local audio check")
+        box.transient(self.root)
+        box.grab_set()
+        for label,(result,data) in results.items():
+            title = "Microphone" if label=="mic" else "Discord playback"
+            ttk.Label(box,text=title+" • "+result).pack(padx=24,pady=6)
+            if data:
+                ttk.Button(box,text="Listen on default speakers",command=lambda d=data:
+                    winsound.PlaySound(d,winsound.SND_MEMORY)).pack(padx=24,pady=4)
+        ttk.Button(box,text="Close and discard",command=box.destroy).pack(pady=12)
+
     def refresh_devices(self):
+        self.devices = {}
+        self.out.set("")
+        self.mic.set("")
         audio = None
         try:
             audio = pa.PyAudio()
@@ -956,7 +1036,10 @@ class App:
                 (outs if d.get("isLoopbackDevice") else mics).append(name)
             self.out["values"] = outs
             self.mic["values"] = ["None"] + mics
-            default_out = audio.get_default_wasapi_loopback()["index"]
+            try:
+                default_out = audio.get_default_wasapi_loopback()["index"]
+            except (OSError, ValueError, KeyError):
+                default_out = None
             default_mic = was["defaultInputDevice"]
             self.out.set(
                 next(
@@ -971,10 +1054,13 @@ class App:
                 )
             )
         except Exception as e:
+            self.devices = {}
             self.status.set("Audio device detection: " + safe_error(e))
         finally:
             if audio is not None:
                 audio.terminate()
+        self.default_audio = self.out.get(), self.mic.get()
+        self.restore_audio()
 
     def refresh_campaigns(self):
         if not any(ROOT.glob("*/profile.json")):
@@ -1017,6 +1103,9 @@ class App:
         return self.sessions.get(self.sess.get())
 
     def changed(self):
+        if getattr(self,"device_campaign",None) != self.campaign():
+            self.device_campaign = self.campaign()
+            self.restore_audio()
         info = core.profile(self.campaign())
         self.campaign_title.set(info["name"])
         self.mode_label.set(
@@ -1155,10 +1244,13 @@ class App:
             self.tabs.select(4)
             messagebox.showinfo("Consent", "Get everyone’s consent before recording.")
             return
-        if self.out.get() not in self.devices:
-            self.tabs.select(4)
-            messagebox.showwarning("Audio", "Select a playback device.")
+        devices = self.selected_audio()
+        if not devices:
             return
+        self.show_space()
+        if shutil.disk_usage(self.campaign()).free < 256*1024**2 + len(devices)*32000*4*3600:
+            if not messagebox.askyesno("Low recording space",self.audio_space.get()+"\nLess than four hours available. Continue?"):
+                return
         live = self.live.get()
         creds = None
         if live:
@@ -1176,9 +1268,10 @@ class App:
         self.sess.set(s.name)
         self.load_session()
         self.set_busy(True)
-        devices = [("output", self.devices[self.out.get()])]
-        if self.mic.get() in self.devices:
-            devices.append(("mic", self.devices[self.mic.get()]))
+        try:
+            sound_check.remember(p, devices)
+        except OSError:
+            self.status.set("Could not remember audio choices.")
         kinds = self.approved()
         self.started_at = time.monotonic()
         if self.foundry_enabled.get():
@@ -1351,7 +1444,12 @@ class App:
                     minutes += src.getnframes() / src.getframerate()
         estimate = "Set both estimated rates in Settings for a dollar estimate."
         if self.audio_rate.get().strip() and self.note_rate.get().strip():
-            estimate = f"Rough estimate: ${minutes*float(self.audio_rate.get())+(len(prefixes)+1)*float(self.note_rate.get()):.2f} before cache, silence, retries and extra synthesis calls."
+            try:
+                total = core.estimate(minutes, self.audio_rate.get(), len(prefixes)+1, self.note_rate.get())
+            except ValueError as e:
+                messagebox.showwarning("Estimated cost",str(e))
+                return
+            estimate = f"Rough estimate ${total:.2f} before cache, silence, retries and extra synthesis calls."
         if not messagebox.askokcancel(
             "Paid processing",
             f"Up to {minutes:.1f} new audio minutes, {len(prefixes)} blocks and a final report.\nFoundry sources: "
@@ -1429,6 +1527,7 @@ class App:
         p = self.campaign()
         s = self.session()
         if not s:
+            messagebox.showinfo("Player recap", "Choose a saved session first.")
             return
         try:
             c, a, m = self.credentials()
@@ -1438,23 +1537,55 @@ class App:
                 "API", "Confirm cloud consent and check API key and model settings."
             )
             return
-        missing = gaps(s)
-        if missing and not messagebox.askyesno(
-            "Partial draft",
-            f"{len(missing)} coverage issues. Process saved audio first to recover missing blocks. Generate a marked partial draft anyway?",
-        ):
+        wavs = [w for w in sorted(s.glob("*.wav"))
+                if not core.read(w.with_suffix(".transcript.txt")).strip()]
+        if wavs and messagebox.askyesno("Transcribe for player recap",
+                f"{len(wavs)} audio files have no transcript. Include these files in paid processing? "
+                "No keeps existing transcripts only."):
+            minutes = 0
+            for file in wavs:
+                with wave.open(str(file), "rb") as src:
+                    minutes += src.getnframes() / src.getframerate()
+        else:
+            wavs, minutes = [], 0
+        missing = gaps(s, transcripts=not wavs)
+        if missing and not messagebox.askyesno("Partial recap",
+                f"{len(missing)} coverage issues. Recover audio locally first if possible. Continue with a marked partial draft?"):
             return
-        include_foundry = False
-        if foundry_bridge.records(s):
-            include_foundry = messagebox.askyesno(
-                "Recap evidence",
-                "Include visible Foundry chat and combat data ONLY if approved for player sharing? Private sheet information is excluded. Review the result for spoilers.",
-            )
+        include_foundry = bool(foundry_bridge.records(s)) and messagebox.askyesno(
+            "Recap evidence", "Send approved player-visible chat and combat to OpenAI for this recap? "
+            "Choose No for transcripts only. Private sheet sections are excluded.")
+        if not wavs and not include_foundry and not core.transcript(s).strip():
+            messagebox.showinfo("No sources","Select a session with audio or transcripts, or approve visible Foundry events.")
+            return
+        sources = "Transcripts and approved chat/combat" if include_foundry else "Transcripts only"
+        price = "Set optional rates in Settings for a rough cost."
+        if self.note_rate.get().strip() and (not minutes or self.audio_rate.get().strip()):
+            try:
+                total = core.estimate(minutes, self.audio_rate.get(), 1, self.note_rate.get())
+                price = f"Rough estimate ${total:.2f} for audio and one text call. Extra calls and retries cost more."
+            except ValueError as e:
+                messagebox.showwarning("Estimated cost",str(e))
+                return
+        if not messagebox.askokcancel("Paid session recap",
+                f"{s.name}\n{sources}. New audio up to {minutes:.1f} minutes.\n{price}\n"
+                "Send these sources to OpenAI? Long sessions may require multiple paid calls. "
+                "Previous sessions, campaign references and private reports are excluded."):
+            return
 
         def work():
+            for i, wav in enumerate(wavs, 1):
+                self.event("status", f"Transcribing {i} of {len(wavs)} for player recap…")
+                target = wav.with_suffix(".transcript.txt")
+                if not core.read(target).strip():
+                    text = core.transcribe(c, a, p, wav)
+                    if not text.strip():
+                        raise ValueError("Empty transcript")
+                    core.write(target, text)
             r = core.player_recap(c, m, s, include_foundry, partial=bool(missing))
             self.event("answer", "DRAFT — REVIEW FOR SPOILERS BEFORE SHARING\n\n" + r)
             self.event("status", "Player recap draft saved locally.")
+            self.event("review_recap", s)
 
         self.launch(work)
 
