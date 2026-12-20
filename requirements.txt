@@ -1,4 +1,4 @@
-openai>=2.0,<3
+openai>=3.72.0,<4
 PyAudioWPatch>=0.2.12.7,<0.3
 numpy>=1.26,<3
 pypdf>=5,<8
