@@ -1,5 +1,5 @@
 openai>=2.0,<3
-PyAudioWPatch>=0.2.12.7,<0.3
+PyAudioWPatch>=0.2.12.9,<0.3
 numpy>=1.26,<3
 pypdf>=5,<8
 markdown-it-py>=3,<5
