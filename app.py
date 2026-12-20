@@ -1,5 +1,6 @@
 """RPG Companion 0.4 — Windows desktop client."""
 
+from contextlib import contextmanager
 import os, queue, threading, time, wave, traceback
 from pathlib import Path
 from datetime import datetime
@@ -310,7 +311,9 @@ class App:
         titlebar.pack(fill="x")
         left = ttk.Frame(titlebar, style="Panel.TFrame")
         left.pack(side="left", fill="x", expand=True)
-        ttk.Label(left, text="SESSION CHAMBER", style="Section.TLabel").pack(anchor="w")
+        self.ai_tasks = {}
+        self.chamber = tk.StringVar(value="SESSION CHAMBER")
+        ttk.Label(left, textvariable=self.chamber, style="Section.TLabel").pack(anchor="w")
         self.campaign_title = tk.StringVar(value="Campaign journal")
         ttk.Label(left, textvariable=self.campaign_title, style="Hero.TLabel").pack(
             anchor="w", pady=(4, 0)
@@ -633,6 +636,26 @@ class App:
             self.root.after_cancel(self._poll_id)
             self._poll_id = None
 
+    @contextmanager
+    def ai_activity(self, label):
+        token = object()
+        self.event("ai_start", (token, label, time.monotonic()))
+        try:
+            yield
+        finally:
+            self.event("ai_end", token)
+
+    def show_activity(self):
+        title = "SESSION CHAMBER"
+        if self.ai_tasks:
+            label, start = next(iter(self.ai_tasks.values()))
+            elapsed = max(0, int(time.monotonic() - start))
+            extra = len(self.ai_tasks) - 1
+            suffix = f" (+{extra})" if extra else ""
+            title = f"AI • {label}{suffix}  {elapsed//60:02d}:{elapsed%60:02d}" + "." * (1 + elapsed % 3)
+        if self.chamber.get() != title:
+            self.chamber.set(title)
+
     def poll(self):
         self._poll_id = None
         if self._poll_closed:
@@ -651,7 +674,14 @@ class App:
         try:
             while True:
                 kind, val = self.events.get_nowait()
-                if kind.startswith("update_"):
+                if kind == "ai_start":
+                    token, label, start = val
+                    self.ai_tasks[token] = (label, start)
+                    self.show_activity()
+                elif kind == "ai_end":
+                    self.ai_tasks.pop(val, None)
+                    self.show_activity()
+                elif kind.startswith("update_"):
                     self.update_event(kind,val)
                     if self.restart_requested:return
                 elif kind == "status":
@@ -707,6 +737,7 @@ class App:
                         self.load_session()
         except queue.Empty:
             pass
+        self.show_activity()
         if refresh:
             self.load_session()
         elif foundry:
@@ -1321,7 +1352,8 @@ class App:
                 if not live:
                     continue
                 try:
-                    core.process_block(*creds, p, s, item)
+                    with self.ai_activity("Processing live notes"):
+                        core.process_block(*creds, p, s, item)
                     self.event("refresh", None)
                 except Exception as e:
                     errors.append(item)
@@ -1336,7 +1368,8 @@ class App:
                 )
             elif live and not errors:
                 try:
-                    core.finalize(creds[0], creds[2], p, s, kinds)
+                    with self.ai_activity("Writing session report"):
+                        core.finalize(creds[0], creds[2], p, s, kinds)
                     self.event(
                         "status", "Session report complete. Review before sharing."
                     )
@@ -1474,6 +1507,7 @@ class App:
         ):
             return
 
+        @App.ai_activity(self, "Processing saved audio and report")
         def work():
             for i, prefix in enumerate(prefixes, 1):
                 self.event("status", f"Processing {i}/{len(prefixes)} · {prefix}…")
@@ -1501,6 +1535,7 @@ class App:
         kinds = self.approved()
         refs = self.send_refs.get()
 
+        @App.ai_activity(self, "Answering question")
         def work():
             observed = core.transcript(s) if s else ""
             if s and kinds:
@@ -1588,6 +1623,7 @@ class App:
                 "Previous sessions, campaign references and private reports are excluded."):
             return
 
+        @App.ai_activity(self, "Preparing player recap")
         def work():
             for i, wav in enumerate(wavs, 1):
                 self.event("status", f"Transcribing {i} of {len(wavs)} for player recap…")
