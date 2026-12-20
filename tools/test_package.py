@@ -1,0 +1,54 @@
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import package_windows as pw
+
+
+class Package(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.tag = "v" + pw.build_feed.VERSION
+        feed = json.loads((pw.ROOT / "update.json").read_bytes())
+        for file in set(feed["files"]) | set(pw.EXTRAS) | {"RELEASE-" + feed["version"] + ".md"}:
+            (self.root / file).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(pw.ROOT / file, self.root / file)
+        shutil.copytree(pw.ROOT / "wheels", self.root / "wheels")
+
+    def build(self):
+        return pw.package(self.root, self.root / "dist", self.tag)
+
+    def test_changed_file(self):
+        (self.root / "app.py").write_bytes(b"changed")
+        self.assertRaises(ValueError, self.build)
+
+    def test_unexpected_key(self):
+        with patch.object(pw, "PUBLISHER", "untrusted"):
+            self.assertRaises(ValueError, self.build)
+
+    def test_missing_wheel(self):
+        next((self.root / "wheels").glob("*.whl")).unlink()
+        self.assertRaises(ValueError, self.build)
+
+    def test_extra_wheel(self):
+        (self.root / "wheels" / "extra.whl").touch()
+        self.assertRaises(ValueError, self.build)
+
+    def test_tag(self):
+        self.tag = "v0.0.0"
+        self.assertRaises(ValueError, self.build)
+
+    def test_repeatable_and_private(self):
+        (self.root / "private.pem").write_text("dummy")
+        first = self.build().read_bytes()
+        self.assertNotIn(b"private.pem", first)
+        self.assertEqual(first, self.build().read_bytes())
+
+
+if __name__ == "__main__":
+    unittest.main()
