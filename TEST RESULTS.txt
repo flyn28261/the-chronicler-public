@@ -1,11 +1,10 @@
 Desktop v0.5.0 with The Watch Tower v0.4.6
-Local simulation with a throwaway test key and mocked network passed the
-v0.4.7 to v0.5.0 update and second-launch checks. Production signing and
-Windows acceptance are separate. The extension is unchanged.
+Windows automated tests on the corrected candidate passed 80 tests with one POSIX-only skip.
+The production signature passed the offline v0.4.7 upgrade and second-launch simulation.
+Network and Windows startup were simulated. The extension is unchanged.
 A simulated four-hour two-track recording produced 480 WAVs. Recovery
 on three interrupted copies passed. This used synthetic audio.
 Offline checks cover invalid rates, cancellation, cache reuse, campaign
 isolation, audio device changes, quiet audio, Markdown splitting and edits.
-The Tk tests require a graphical environment. Verify those tests in Actions.
 Real headset selection, Windows playback, live AI outputs and an actual
 signed upgrade require manual validation.
