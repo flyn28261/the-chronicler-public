@@ -1,0 +1,23 @@
+THE WATCH TOWER 0.4.6  |  CHROME
+
+1. Stop previous monitoring. Open chrome://extensions in Chrome.
+   Disable the previous extension. Enable Developer mode. Click Load unpacked.
+   Select the new Foundry_Companion folder that contains manifest.json.
+   Confirm The Watch Tower 0.4.6 and reload the Foundry game tab.
+2. In The Chronicler select the campaign. With GM approval, enable capture on
+   the Foundry tab. Copy the pairing code before starting the session.
+3. In Chrome open the fully loaded game and your own character sheet.
+   Open The Watch Tower. Verify the game address. Enter your character name
+   as displayed. The name is remembered by game address, not by login.
+   Enter it again after installing in a new folder.
+4. Select only approved sources. Chat, combat, capture without a matching
+   sheet and extra text are separate opt-ins. Confirm approval. Start monitoring.
+   One paired tab is active at a time in this extension installation.
+5. Start recording on the desktop. Allow several seconds. Check extension
+   Status and desktop Foundry observations. Open each sheet section and scroll.
+   Keep exactly one matching sheet open. A custom theme may need adaptation.
+6. Use Stop all in Chrome or Stop & finish in the desktop. Pair again after
+   a page reload or a new session. Disable duplicate copies of the extension.
+
+No server module, journal or Discord administrator access is required.
+Desktop AI source settings are separate from Chrome capture.

@@ -1,0 +1,30 @@
+THE CHRONICLER 0.4.6  |  WINDOWS 64-BIT
+
+1. Stop the old recording and close the old app. Keep the old installation.
+   Back up %LOCALAPPDATA%\RPGCompanion\campaigns before opening this version.
+2. Install 64-bit Python 3.12 with Tcl/Tk and the py launcher if needed.
+3. Extract the complete ZIP to a NEW writable folder. Double-click Start.bat.
+   Allow setup to finish. The full ZIP contains the Windows dependency wheels.
+4. Choose your campaign FIRST. Switching campaigns resets permissions.
+   Select Audio & API settings. Confirm recording consent and both devices.
+   Leave paid live processing off for local recording. The API key is optional
+   until you request an AI operation. The selected output records all its sounds.
+5. Follow FOUNDRY START HERE.txt to update The Watch Tower if you use Foundry.
+6. Make a short practice recording with consent. Check mic and output levels.
+   Stop & finish, open the session folder and play BOTH WAV files.
+7. After a real session, use Process saved audio / retry for paid transcription.
+   Review the selected sources and cost estimate. Draft player recap is separate.
+   Review every draft before copying it to Discord. Nothing posts automatically.
+
+RECOVERY
+Keep the app open if a save fails. Restore disk space and press Retry save.
+After an interruption select the session and choose Recover audio locally.
+Review missing tracks and any partial report. A crash can lose the latest
+unsaved audio. Never delete the pending folder before recovery.
+Read README.md for details. Keep recordings, logs, pairing codes and keys private.
+
+UPDATES
+Use this folder's Start.bat for future launches. In Settings click Check for
+updates. Review the release notes and choose Yes to install and restart.
+Public checks need no GitHub login. A private repository requires read access.
+The publisher verification key is included. Keep this folder intact.

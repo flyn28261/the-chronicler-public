@@ -1,0 +1,24 @@
+"""Tk interface smoke test with simulated Windows audio/API imports."""
+import sys,tempfile,types,unittest,tkinter as tk
+from pathlib import Path
+from unittest.mock import patch
+class Desktop(unittest.TestCase):
+    def test_dashboard_and_campaign_selection(self):
+        with tempfile.TemporaryDirectory() as d, patch.dict(sys.modules,{'pyaudiowpatch':types.SimpleNamespace(),'openai':types.SimpleNamespace(OpenAI=object)}):
+            import app,core
+            with patch.object(app,'ROOT',Path(d)),patch.object(app.App,'refresh_devices',lambda self:None):
+                root=tk.Tk()
+                try:
+                    ui=app.App(root);root.update_idletasks()
+                    self.assertEqual([ui.dashboard_tabs.tab(x,'text') for x in ui.dashboard_tabs.tabs()],['Character','Inventory','Combat','Quests & NPCs'])
+                    p=ui.campaign();s=core.new_session(p);ui.changed();token=ui.bridge.start(s)
+                    ui.bridge.accept('Bearer '+token,{'snapshots':[{'kind':'inventory','text':'Test spear','actor':'Test','section':'inventory','structured':[{'group':'Inventory','label':'Test spear','value':'1','extra':'Weapon','key':'item1'}]}]});ui.load_session()
+                    root.update_idletasks()
+                    def values(w):
+                        return ([w.item(i,'values') for i in w.get_children()] if isinstance(w,tk.ttk.Treeview) else [])+sum([values(c) for c in w.winfo_children()],[])
+                    self.assertIn('Test spear',str(values(ui.codex.frames['Inventory'])))
+                    other=next(k for k,v in ui.campaigns.items() if v!=p);ui.camp.set(other);ui.changed();self.assertNotIn('Test spear',str(values(ui.codex.frames['Inventory'])))
+                    self.assertEqual(ui.tabs.tab(4,'text'),'Settings');self.assertEqual(ui.tabs.tab(5,'text'),'Foundry')
+                    ui.bridge.close()
+                finally:root.destroy()
+if __name__=='__main__':unittest.main()

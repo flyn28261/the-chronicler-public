@@ -1,0 +1,2 @@
+# Additional browser fixture dependency. Desktop tests also require Tk.
+playwright>=1.50,<2
