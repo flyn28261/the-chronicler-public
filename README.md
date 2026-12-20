@@ -2,6 +2,14 @@
 
 Windows desktop RPG recorder with the optional **The Watch Tower** Chrome extension. The app runs on the player's PC. It needs no Discord bot or server changes.
 
+**[Download for Windows](https://github.com/flyn28261/the-chronicler-public/releases/latest)** · [First session and troubleshooting](GUIDE.md)
+
+Choose the Windows ZIP under Assets. Extract it and run **Start.bat** with 64-bit Python 3.12 installed. Local recording needs no API key. Optional AI processing sends selected content to OpenAI and can incur charges. Get consent before recording.
+
+| Desktop settings (v0.4.6) | Chrome extension (v0.4.6) |
+| --- | --- |
+| ![Desktop update controls](docs/settings.webp) | ![The Watch Tower extension](docs/extension.webp) |
+
 [Windows setup](START%20HERE.txt) · [Chrome pairing](FOUNDRY%20START%20HERE.txt) · [Audit follow-up](AUDIT-044.md) · [Tests](TEST%20RESULTS.txt) · [Roadmap](ROADMAP.md)
 
 [Privacy](PRIVACY.md) · [Security and publisher setup](SECURITY.md) · [License](LICENSE)

@@ -12,6 +12,13 @@
 - [x] Pair Chrome before recording and remember the character name.
 - [x] Display observed Foundry character data, inventory, combat and quests.
 
+## v0.5.0 proposed milestones
+
+1. **Recording confidence.** Show a preflight check for both audio inputs and free space. Test muted microphones, disconnected headsets and a four-hour session with interruptions.
+2. **Session-only notes.** Give players a recap mode limited to the selected session. Link claims to transcript times or approved observations. Test two campaigns with overlapping names and a GM-only clue. Require zero cross-campaign references.
+3. **Discord review.** Preview editable Markdown, preserve bold and lists, and split long recaps at section boundaries. Copy only after review. Test long names, nested lists and spoiler markers.
+4. **Release gate.** Test recovery on a copy of an interrupted session, verify existing campaign data, and demonstrate an upgrade and fallback on Windows before distribution.
+
 ## v0.5 — Session notes and reliability
 
 Target workflow: confirm permissions, pair Foundry if desired, check audio, record locally, stop, generate notes, review and copy for Discord.
