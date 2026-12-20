@@ -598,7 +598,9 @@ class App:
         self.refresh_devices()
         self.refresh_campaigns()
         self.foundry_enabled.trace_add("write", lambda *_: self.prepare_pair())
-        root.after(150, self.poll)
+        self._poll_closed = False
+        self._poll_id = root.after(150, self.poll)
+        root.bind("<Destroy>", self._stop_poll, add="+")
         root.protocol("WM_DELETE_WINDOW", self.close)
 
     def btn(self, parent, text, fn, lock=False, style="TButton"):
@@ -623,13 +625,25 @@ class App:
             journal_markup.render(self.views[tab], value)
             self.preview_cache[tab] = value
 
+    def _stop_poll(self, event=None):
+        if event is not None and event.widget is not self.root:
+            return
+        self._poll_closed = True
+        if self._poll_id is not None:
+            self.root.after_cancel(self._poll_id)
+            self._poll_id = None
+
     def poll(self):
+        self._poll_id = None
+        if self._poll_closed:
+            return
         try:
             self.drain()
         except Exception as exc:
             self.status.set(safe_error(exc))
         finally:
-            self.root.after(150, self.poll)
+            if not self._poll_closed and not self.restart_requested:
+                self._poll_id = self.root.after(150, self.poll)
 
     def drain(self):
         refresh = False
@@ -751,6 +765,7 @@ class App:
         if kind == "update_ready":
             self.restart_requested = True
             self.bridge.close()
+            self._stop_poll()
             self.root.quit()
             return
         self.update_running = False

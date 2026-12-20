@@ -128,7 +128,9 @@ class Updates(unittest.TestCase):
         def run(args,cwd,env):
             calls.append(cwd)
             return types.SimpleNamespace(returncode=[75,1,0][len(calls)-1])
-        self.assertEqual(launcher.launch(self.base,run),0)
+        with patch("builtins.print") as notice:
+            self.assertEqual(launcher.launch(self.base,run),0)
+            notice.assert_called_once_with("The update could not start. Reopening the previous version.")
         self.assertEqual(calls,[self.base,folder,self.base])
         self.assertFalse((self.base/".active").exists())
 

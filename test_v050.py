@@ -175,3 +175,35 @@ class ReviewWindow(unittest.TestCase):
                 copied.assert_called_once_with("- **Arrived** safely")
                 buttons["Copy for Discord"].invoke()
                 self.assertEqual(copied.call_count,1)
+
+
+class PollLifecycle(unittest.TestCase):
+    def setUp(self):
+        import tkinter as tk
+        with patch.dict(sys.modules, {"openai": SimpleNamespace(OpenAI=object),
+                                      "pyaudiowpatch": SimpleNamespace()}):
+            import app
+        ui = self.ui = app.App.__new__(app.App)
+        ui.root = tk.Tcl()
+        ui._poll_closed = ui.restart_requested = False
+        ui._poll_id = None
+        ui.drain = MagicMock()
+        self.addCleanup(ui._stop_poll)
+
+    def test_destroy_cancels_pending_timer(self):
+        ui = self.ui
+        ui.poll()
+        token = ui._poll_id
+        ui._stop_poll(SimpleNamespace(widget=object()))
+        self.assertIn(token, ui.root.tk.call("after", "info"))
+        ui._stop_poll(SimpleNamespace(widget=ui.root))
+        self.assertNotIn(token, ui.root.tk.call("after", "info"))
+        ui.poll()
+        ui.drain.assert_called_once()
+        self.assertIsNone(ui._poll_id)
+
+    def test_close_during_drain(self):
+        ui = self.ui
+        ui.drain.side_effect = ui._stop_poll
+        ui.poll()
+        self.assertIsNone(ui._poll_id)
