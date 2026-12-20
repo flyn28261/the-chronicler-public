@@ -35,6 +35,23 @@ class Updates(unittest.TestCase):
         proof=sign(self.base,Ed25519PrivateKey.generate(),self.feed)
         self.feed["_proof"]=json.loads(proof.read_text())
 
+    def test_installation_info(self):
+        self.assertIn("Original installation", updater.installation_status(self.base,self.base))
+        here=self.base/"new"
+        self.assertIn("Desktop update",updater.installation_status(self.base,here))
+        (self.base/"update.json").write_text(json.dumps({"version":"0.4.6"}))
+        self.assertIn("Updated from v0.4.6",updater.installation_status(self.base,here))
+        prior="v0.4.5-aaaaaaaaaaaa"
+        old=self.base/".updates"/prior
+        old.mkdir(parents=True)
+        (old/"app.py").touch()
+        launcher.save(self.base,".previous",prior)
+        (old/"update.json").write_text(json.dumps({"version":"0.4.5"}))
+        self.assertIn("Updated from v0.4.5",updater.installation_status(self.base,here))
+        for bad in ("..","invalid", "v1.0.0-bbbbbbbbbbbb"):
+            launcher.save(self.base,".previous",bad)
+            self.assertIn("Desktop update",updater.installation_status(self.base,here))
+
     def test_feed_matches_packaged_files(self):
         self.assertEqual(build_feed.build(updater.HERE,self.feed["notes"]),self.feed)
 

@@ -8,7 +8,7 @@ def run(ask,confirm):
     stage='checking update.json and release files'
     try:
         f=json.loads((ROOT/'update.json').read_text(encoding='utf8'))
-        if f['version']!='0.4.6' or s.build_feed.build(ROOT,f['notes'])!=f:
+        if f['version']!='0.4.7' or s.build_feed.build(ROOT,f['notes'])!=f:
             return 'Release files differ. Stop and check your original Publisher ZIP.'
         folder=Path(os.environ['LOCALAPPDATA'])/'ChroniclerPublisher'
         path=folder/'publisher-private.pem'
@@ -30,7 +30,7 @@ def run(ask,confirm):
         key=s.load_key(folder)
         stage='writing public files and verifying signature in Publisher folder'
         s.sign(ROOT,key,f)
-        return 'Success. Share only release-public.json from your Publisher folder.'
+        return 'Success. Share only release-public.json from the folder containing update.json.'
     except Short: return 'Password too short. Use at least 16 characters.'
     except Invalid: return 'Unexpected control character. Paste using Ctrl+V in the password box.'
     except Mismatch: return 'Passwords did not match. No key created.'
@@ -45,8 +45,8 @@ if __name__=='__main__':
     from tkinter import simpledialog,messagebox
     top=tk.Tk()
     top.withdraw()
-    title='The Chronicler 0.4.6'
+    title='The Chronicler 0.4.7'
     result=run(lambda m:simpledialog.askstring(title,m,show='*',parent=top),
-               lambda:messagebox.askyesno(title,'Sign release 0.4.6? Continue only if you reviewed and trust this release.',parent=top))
+               lambda:messagebox.askyesno(title,'Sign release 0.4.7? Continue only if you reviewed and trust this release.',parent=top))
     print(result)
     messagebox.showinfo(title,result,parent=top)

@@ -1,4 +1,4 @@
-# The Chronicler v0.4.6
+# The Chronicler v0.4.7 candidate
 
 Windows desktop RPG recorder with the optional **The Watch Tower** Chrome extension. The app runs on the player's PC. It needs no Discord bot or server changes.
 
@@ -14,7 +14,7 @@ Choose the Windows ZIP under Assets. Extract it and run **Start.bat** with 64-bi
 
 [Privacy](PRIVACY.md) · [Security and publisher setup](SECURITY.md) · [License](LICENSE)
 
-**Signed update manifest.** The public key in publisher.pub verifies the v0.4.6 manifest and future desktop updates.
+**Release candidate.** Pending publisher signature. Use the latest published ZIP for normal play.
 
 ## Getting started
 
@@ -23,12 +23,14 @@ Back up the campaign folder and extract into a new directory. Use 64-bit Python 
 Select or create a campaign, choose Player or GM, and confirm permissions with the group. Use separate campaigns for separate worlds or roles. The app initially offers Cosmere RPG and Dungeon Crawler Carl. Switching campaigns resets permissions. Review them again if participants change. An API key is unnecessary for recording.
 
 ## Desktop updates
+ 
+Settings shows the running version above the update button. After an upgrade, it also shows the previous version when available. A fresh install shows Original installation.
 
 Use **Settings → Check for updates**. The installed version is shown at the top of Settings. If a newer release exists, read the notes and choose Yes to install and restart. Canceling leaves your installation unchanged. Check on startup is optional and off by default. Checks try anonymous access first and never install silently.
 
 This public channel needs no GitHub credentials. If moving from the private build, install the public ZIP in a new folder once to switch channels.
 
-Use Start.bat in the original v0.4.6 folder for every launch. Updates are blocked while recording or processing. Leave the window open during installation. New desktop files are staged in .updates and checked against the release manifest from GitHub. A changed dependency lock triggers a separate environment and requires internet access. Newer updates require an Ed25519 signature matching the public key pinned in the original installation. The first installation must come from a trusted source.
+Use Start.bat in the original installation folder for every launch. Updates are blocked while recording or processing. Leave the window open during installation. New desktop files are staged in .updates and checked against the release manifest from GitHub. A changed dependency lock triggers a separate environment and requires internet access. Newer updates require an Ed25519 signature matching the public key pinned in the original installation. The first installation must come from a trusted source.
 
 The previous version stays available. If a new desktop fails before its startup confirmation, the launcher reopens the previous version. To return to the original packaged version manually, close the app and rename the .active file in the installation folder to .active.saved. Keep the parent folder, Start.bat, .venv and .updates together. Campaigns stay in the usual separate data folder. The updater makes no changes to the extension Chrome has loaded. Load The Watch Tower v0.4.6 separately to use its generic character example.
 

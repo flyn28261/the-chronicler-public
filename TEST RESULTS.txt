@@ -1,5 +1,9 @@
-Public v0.4.6 checks
-The signed manifest verified against the pinned publisher key and all 19 files.
-15 updater tests passed. The Tk UI test could not start on headless Linux.
-The simulated Watch Tower worker test passed.
-The publisher confirmed Windows startup, retained campaign data, the update check and Foundry pairing. A live signed upgrade remains unverified.
+Desktop 0.4.7 candidate with The Watch Tower 0.4.6
+58 Python tests passed. Six Tk tests could not start without a display.
+The mocked Chrome worker passed. Four browser fixtures could not start
+because the Chromium executable was missing.
+Offline 0.4.6 to 0.4.7 rehearsal passed on Linux with an ephemeral test key,
+local files standing in for GitHub and a simulated desktop launch.
+The previous updater verified the proof, staged the candidate and selected
+the confirmed version on the next launch. Windows dependency preparation,
+a live graphical restart and production signing still require validation.

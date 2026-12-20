@@ -413,6 +413,8 @@ class App:
         updates = ttk.Frame(settings)
         updates.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0,12))
         ttk.Label(updates, text="Application updates", style="Title.TLabel").pack(anchor="w")
+        self.installation_info = tk.StringVar(value=updater.installation_status())
+        ttk.Label(updates, textvariable=self.installation_info, wraplength=550).pack(anchor="w")
         self.check_button = ttk.Button(updates, text="Check for updates", command=self.check_updates)
         self.check_button.pack(anchor="w", pady=5)
         self.auto_check = ttk.Checkbutton(updates, text="Check on startup (ask before installing)",
@@ -1473,6 +1475,7 @@ if __name__ == "__main__":
     def on_start():
         dialog = ui.startup_permissions()
         updater.confirm_start()
+        ui.installation_info.set(updater.installation_status())
         if os.environ.get("CHRONICLER_TRIAL"):
             ui.status.set(f"Updated successfully to The Chronicler v{updater.VERSION}.")
         if ui.check_on_launch.get():

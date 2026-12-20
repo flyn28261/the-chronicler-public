@@ -1,7 +1,7 @@
 {
   "format": 1,
-  "version": "0.4.6",
-  "notes": "First public release. Updates use flyn28261/the-chronicler-public.",
+  "version": "0.4.7",
+  "notes": "Settings now keeps the running desktop version and previous version visible after an upgrade. The Watch Tower stays on 0.4.6. No dependency changes.",
   "files": {
     "Foundry_Companion/capture.js": "accb46b5d8e4368b7f9905844f0040a45ff5c3fe6506ee799d6ad6e5a8192dd0",
     "Foundry_Companion/manifest.json": "d249795c7dd315a32d75e31ea1f6eadb50858b5026f8c8f90b715cbfd6504741",
@@ -9,7 +9,7 @@
     "Foundry_Companion/popup.html": "cab50736dfbca01e922bc3c85f127e18d279087ec74421ef85e36a72a16b52d4",
     "Foundry_Companion/popup.js": "fa343fe8f6fbaeb75f9c6ea11ff0daca2fe5865bdb3388385d071492b548119e",
     "Foundry_Companion/worker.js": "2ff002412407a7260a8c9018bd7cdb0b826cc5865dada9dbdbad995830dac6da",
-    "app.py": "a9c31697a1c4887d452fcbd9429754dc677baf5f4dae9cb38432e16dc43c8e17",
+    "app.py": "09af59cad8dc5c16a01b6983f3595f364569b7e69c340fee3359e4a38c6a6e08",
     "core.py": "2c97bc93b92715c595b9b2607225b449e08cf2a535e0502e2f65710c4288b1a1",
     "cosmere_rows.py": "845d9de3fea0670c08cd1f3102b46db56a532d6c85a567ef36e3c0697c014138",
     "dashboard.py": "2139000c05ac63ba235bac43d47d83204dc6da71a50613f52f9eeab69a35b947",
@@ -20,7 +20,7 @@
     "recording.py": "dcb8673d892f6be8ae8a194c1e9f95addca137d0ed126aaca42c66b766fd5cea",
     "release_trust.py": "3a2e6d3c6b3e90d7c6648e0e2e3f4f0de5fd6fcb0db5fa934c503163e5d69df6",
     "structured_data.py": "6e74426e71c186872fa42903daeaf5a8f97e0b5e6af967800814d285576e37c3",
-    "updater.py": "8b955d515494863a4fbc3bee3243c70e47c6b4b94f33bfca9a1ca139f3c2f990",
+    "updater.py": "b084e253d8da8a8c7a8369839a26853fba557f12e3d39336da750df0169e0e36",
     "windows.lock": "f7909f400dd149b6098e93cbda1cccfeb7da35103b12b1a68f83f0f097c7838c"
   }
 }

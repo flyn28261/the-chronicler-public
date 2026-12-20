@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 HOME = Path(os.environ.get("CHRONICLER_HOME", HERE)).resolve()
 REPO = "flyn28261/the-chronicler-public"
 API = "https://api.github.com/repos/" + REPO + "/contents/"
-VERSION = "0.4.6"
+VERSION = "0.4.7"
 LIMIT = 1024 * 1024
 REQUIRED = {"app.py", "updater.py", "launcher.py", "windows.lock", "core.py",
             "Foundry_Companion/manifest.json", "Foundry_Companion/popup.html",
@@ -187,3 +187,20 @@ def confirm_start():
     if trial and launcher.selected(HOME, trial) == HERE:
         launcher.save(HOME, ".previous", launcher.pointer(HOME, ".active"))
         launcher.save(HOME, ".active", trial)
+
+
+def installation_status(home=HOME, here=HERE):
+    """Describe the actual running folder without assuming a successful restart."""
+    if here == home:
+        return f"Running v{VERSION} • Original installation"
+    current = f"Running v{VERSION} • Desktop update"
+    try:
+        previous = launcher.pointer(home, ".previous")
+        prior = launcher.selected(home, previous)
+        old = json.loads((prior / "update.json").read_text(encoding="utf-8"))["version"]
+        if (isinstance(old, str) and re.fullmatch(r"[0-9]{1,6}(?:\.[0-9]{1,6}){2}", old)
+                and version(old) < version(VERSION)):
+            return f"Running v{VERSION} • Updated from v{old}"
+    except (OSError, ValueError, KeyError, TypeError, UpdateError):
+        pass
+    return current
