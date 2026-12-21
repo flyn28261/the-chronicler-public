@@ -1,7 +1,7 @@
 {
   "format": 1,
   "version": "0.5.1",
-  "notes": "AI activity timer, visible recap controls, compact partial warnings and optional timestamp hiding.",
+  "notes": "AI activity timer, visible recap controls, compact partial warnings, optional timestamp hiding and Copy all after review.",
   "files": {
     "Foundry_Companion/capture.js": "accb46b5d8e4368b7f9905844f0040a45ff5c3fe6506ee799d6ad6e5a8192dd0",
     "Foundry_Companion/manifest.json": "d249795c7dd315a32d75e31ea1f6eadb50858b5026f8c8f90b715cbfd6504741",
