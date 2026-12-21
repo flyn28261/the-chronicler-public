@@ -1,12 +1,15 @@
 The Chronicler v0.5.1 with The Watch Tower v0.4.6
 
-Windows publisher test run for the icon build (f8937e9)
-93 tests ran in 4.439 seconds. 92 passed, one POSIX-only test skipped.
-No failures or errors. This includes the Windows shell shortcut test.
+The signed manifest covers 23 runtime files. The signature was verified
+against the v0.5.0 publisher key. The launcher patch has two files outside
+that manifest. It leaves application files and session data untouched.
 
-The signed runtime manifest matches all 23 runtime files and verifies
-against the publisher key from v0.5.0. Seven packaging tests passed.
-The extension worker simulation passed. Offline upgrade simulation verified
-the signature, file hashes, staging, icon installation and persistent restart.
-The network and Windows application launch were simulated in that upgrade.
-A live Windows upgrade and visual shortcut inspection remain manual checks.
+Windows run 50722223925 on the windowed launcher branch
+97 desktop tests passed and two POSIX-only tests were skipped.
+This includes checking that Start.bat exits while the desktop process runs
+without a console window. The simulated Chrome worker and eight packaging
+tests passed. The publisher also confirmed the shortcut and window closure
+on an existing Windows installation.
+
+The packaging workflow now builds the two-file launcher patch from the
+full archive and checks both downloads against their SHA-256 files.

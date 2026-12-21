@@ -4,7 +4,7 @@ Windows desktop RPG recorder with the optional **The Watch Tower** Chrome extens
 
 **[Download for Windows](https://github.com/flyn28261/the-chronicler-public/releases/latest)** · [First session and troubleshooting](GUIDE.md)
 
-Choose the Windows ZIP under Assets. Extract it and run **Start.bat** with 64-bit Python 3.12 installed. Local recording needs no API key. Optional AI processing sends selected content to OpenAI and can incur charges. Get consent before recording.
+For a new installation, choose **Chronicler-Public-0.5.1-Windows.zip** under Assets. Extract the full ZIP and run **Start.bat** with 64-bit Python 3.12 installed. Local recording needs no API key. Optional AI processing sends selected content to OpenAI and can incur charges. Get consent before recording.
 
 | Desktop settings (v0.4.6) | Chrome extension (v0.4.6) |
 | --- | --- |
@@ -32,7 +32,7 @@ If Windows blocks shortcut creation, Start.bat still works. To make a shortcut m
 
 Launch with the d20 shortcut or **Start.bat**. The command window closes after setup and launch. It can appear briefly while Windows runs the batch file. Startup failures show a dialog.
 
-Existing installations need the launcher patch once. Close the app, right-click the shortcut and choose **Open file location**. Extract both **Start.bat** and the **tools** folder into that original folder, replacing Start.bat. Keep the existing shortcut. In-app updates run in a separate folder and leave these startup files in place.
+If the black window stays open on an existing public installation, download **Chronicler-Windowed-Start.zip** under Assets. Close the app, right-click the shortcut and choose **Open file location**. Extract both **Start.bat** and the **tools** folder into that original folder, replacing Start.bat. Keep the existing shortcut. In-app updates run in a separate folder and leave these startup files in place.
 
 ## Desktop updates
  
@@ -48,7 +48,7 @@ The previous version stays available. If a new desktop fails before its startup 
 
 ### Publishing a desktop update
 
-Change VERSION in updater.py, run `python build_feed.py "Release notes"` and follow [the publisher instructions](SECURITY.md) to sign and commit update.json, release-public.json and the matching runtime files together. Generate from clean source with LF line endings for runtime files. Update checks compare numeric versions, independent of GitHub tags. The launcher protocol, Windows batch scripts and Python prerequisite are fixed for this channel. Changes to those require a new full distribution.
+Change VERSION in updater.py, run `python build_feed.py "Release notes"` and follow [the publisher instructions](SECURITY.md) to sign and commit update.json, release-public.json and the matching runtime files together. Generate from clean source with LF line endings for runtime files. Update checks compare numeric versions, independent of GitHub tags. The launcher protocol, Windows batch scripts and Python prerequisite are fixed for this channel. Deliver launcher changes through the full Windows ZIP and a compatible launcher patch.
 
 ## Recording and recovery
 

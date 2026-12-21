@@ -1,3 +1,4 @@
+import hashlib
 import json
 import shutil
 import tempfile
@@ -30,6 +31,19 @@ class Package(unittest.TestCase):
             self.assertIn(b"pythonw.exe", archive.read(folder + "Start.bat"))
             self.assertEqual(archive.read(folder + "tools/windowed.py"),
                              (self.root / "tools/windowed.py").read_bytes())
+
+    def test_patch_matches_full_archive_and_checksums(self):
+        full = self.build()
+        patch_zip = full.with_name("Chronicler-Windowed-Start.zip")
+        with zipfile.ZipFile(full) as archive, zipfile.ZipFile(patch_zip) as patch_files:
+            folder = "Chronicler-Public-" + self.tag[1:] + "/"
+            self.assertEqual(patch_files.namelist(), ["Start.bat", "tools/windowed.py"])
+            for filename in patch_files.namelist():
+                self.assertEqual(patch_files.read(filename), archive.read(folder + filename))
+        for path in (full, patch_zip):
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            self.assertEqual(path.with_suffix(".zip.sha256").read_bytes(),
+                             (digest + "  " + path.name + "\n").encode("ascii"))
 
     def test_changed_file(self):
         (self.root / "app.py").write_bytes(b"changed")

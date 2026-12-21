@@ -20,6 +20,28 @@ def require(check, reason):
         raise ValueError(reason)
 
 
+def checksum_file(path):
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    path.with_suffix(".zip.sha256").write_bytes(f"{digest}  {path.name}\n".encode("ascii"))
+
+
+def launcher_patch(full, folder):
+    """Give existing installs the same two startup files as the verified full ZIP."""
+    patch = full.with_name("Chronicler-Windowed-Start.zip")
+    entries = ("Start.bat", "tools/windowed.py")
+    with zipfile.ZipFile(full) as source:
+        with zipfile.ZipFile(patch, "w") as target:
+            for name in entries:
+                info = zipfile.ZipInfo(name)
+                info.compress_type = zipfile.ZIP_DEFLATED
+                target.writestr(info, source.read(folder + "/" + name))
+        with zipfile.ZipFile(patch) as check:
+            require(check.namelist() == list(entries), "Unexpected launcher patch entry")
+            for name in entries:
+                require(check.read(name) == source.read(folder + "/" + name), "Launcher mismatch")
+    checksum_file(patch)
+
+
 def package(root, dest, tag):
     feed = json.loads((root / "update.json").read_bytes())
     proof = json.loads((root / "release-public.json").read_bytes())
@@ -61,8 +83,8 @@ def package(root, dest, tag):
             require(content == (root / name).read_bytes(), "Archive mismatch")
             if expected:
                 require(hashlib.sha256(content).hexdigest() == expected, "Bad file digest")
-    checksum = hashlib.sha256(out.read_bytes()).hexdigest()
-    out.with_suffix(".zip.sha256").write_bytes(f"{checksum}  {out.name}\n".encode())
+    checksum_file(out)
+    launcher_patch(out, folder)
     return out
 
 
