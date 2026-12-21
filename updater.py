@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 HOME = Path(os.environ.get("CHRONICLER_HOME", HERE)).resolve()
 REPO = "flyn28261/the-chronicler-public"
 API = "https://api.github.com/repos/" + REPO + "/contents/"
-VERSION = "0.5.0"
+VERSION = "0.5.1"
 LIMIT = 1024 * 1024
 REQUIRED = {"app.py", "updater.py", "launcher.py", "windows.lock", "core.py",
             "Foundry_Companion/manifest.json", "Foundry_Companion/popup.html",

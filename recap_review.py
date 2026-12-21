@@ -11,6 +11,21 @@ def units(text):
     return len(text.encode("utf-16-le")) // 2
 
 
+def sharing_text(text, hide_times=False):
+    """Condense only the generated gap list. Preserve the local draft."""
+    header, sep, rest = text.partition("\n")
+    if header == "# PARTIAL — review gaps before sharing" and sep:
+        details, blank, body = rest.partition("\n\n")
+        entries = details.split(", ")
+        pattern = (r"(?:interrupted recording|audio input interruption|no completed blocks|"
+                   r"pending recovery|[0-9]+s-(?:mic|output)(?: transcript|\.wav))")
+        if blank and all(re.fullmatch(pattern, item) for item in entries):
+            text = "**Partial recap** — Some session details may be missing.\n\n" + body
+    if hide_times:
+        text = re.sub(r"[ \t]*\[\d{2,}:\d\d:\d\d[–-]\d{2,}:\d\d:\d\d\](?=[ \t]*$)", "", text, flags=re.M)
+    return text
+
+
 def messages(text, limit=1900):
     """Prefer section and paragraph boundaries. Never break a protected span."""
     text = text.strip("\n")
@@ -37,7 +52,9 @@ def messages(text, limit=1900):
             valid = [(rank, pos) for rank, pos in boundaries if start < pos <= offset and text[start:pos].strip()]
             if not valid:
                 raise ValueError("Shorten the long line or formatted block before copying.")
-            _, cut = max(valid)
+            # Avoid sending a warning or section heading as its own message.
+            filled = [b for b in valid if units(text[start:b[1]]) >= limit // 3]
+            _, cut = max(filled or valid)
             if units(text[cut:end]) > limit:
                 cut = max(pos for _, pos in valid)
             if units(text[cut:end]) > limit:
@@ -65,12 +82,13 @@ def review(root, session, palette, fresh=False):
     win = tk.Toplevel(root)
     win.title("Player recap • " + session.name)
     win.geometry("900x620")
+    win.minsize(580, 370)
     win.transient(root)
     win.grab_set()
     win.configure(bg=palette["bg"])
     ttk.Label(win, text="Review names, spoilers and private details before copying. Nothing is posted automatically.").pack(pady=8)
     tabs = ttk.Notebook(win)
-    tabs.pack(fill="both", expand=True, padx=12)
+
     def box(label):
         widget = ScrolledText(tabs, wrap="word", undo=True, bg=palette["paper"], fg=palette["ink"],
                               insertbackground=palette["gold"], padx=14, pady=12, font=("Segoe UI", 11))
@@ -84,9 +102,15 @@ def review(root, session, palette, fresh=False):
     edit.edit_reset()
     approved = tk.BooleanVar(win)
     status = tk.StringVar(win, "Review the draft, then select Discord messages.")
-    ttk.Label(win, textvariable=status, wraplength=800).pack(pady=5)
+    ttk.Label(win, textvariable=status, wraplength=510).pack(side="bottom", pady=4)
     tools = ttk.Frame(win)
-    tools.pack(pady=8)
+    tools.pack(side="bottom", pady=3)
+    actions = ttk.Frame(win)
+    actions.pack(side="bottom", pady=3)
+    # Reserve footer height before giving the remaining space to the notebook.
+    tabs.pack(fill="both", expand=True, padx=12)
+    hide_times = tk.BooleanVar(win)
+    reviewed = set()
     def value():
         return edit.get("1.0", "end-1c")
     def save():
@@ -108,7 +132,7 @@ def review(root, session, palette, fresh=False):
     def show(delta=0):
         nonlocal index
         index = min(max(0, index + delta), max(0, len(parts)-1))
-        approved.set(False)
+        approved.set(index in reviewed)
         part.configure(state="normal")
         part.delete("1.0", "end")
         if parts:
@@ -117,20 +141,37 @@ def review(root, session, palette, fresh=False):
         part.configure(state="disabled")
     def changed(event=None):
         nonlocal parts, index
+        reviewed.clear()
         parts, index = [], 0
         show()
         tab = tabs.index("current")
         if tab == 1:
-            journal_markup.render(preview, value())
+            journal_markup.render(preview, sharing_text(value(), hide_times.get()))
             status.set("Local preview. Check the exact Markdown in Discord messages.")
         elif tab == 2:
             try:
-                parts = messages(value())
+                parts = messages(sharing_text(value(), hide_times.get()))
                 show()
             except ValueError as error:
                 status.set(str(error))
         else:
             status.set("Edit this session only. Use ||text|| for spoilers.")
+    def mark():
+        if approved.get():
+            reviewed.add(index)
+        else:
+            reviewed.discard(index)
+
+    def copy_all():
+        if not parts or tabs.index("current") != 2 or reviewed != set(range(len(parts))):
+            status.set("Check Reviewed this part on every message before copying all.")
+            return
+        win.clipboard_clear()
+        win.clipboard_append("\n\n".join(parts))
+        reviewed.clear()
+        approved.set(False)
+        status.set("Copied all for your notes. Paste one part at a time into Discord.")
+
     def copy():
         if not parts or not approved.get() or tabs.index("current") != 2:
             status.set("Open Discord messages and confirm review of the displayed part.")
@@ -154,9 +195,11 @@ def review(root, session, palette, fresh=False):
             tabs.select(0)
             changed()
         ttk.Button(tools, text="Draft / edits", command=switch).pack(side="left")
-    ttk.Button(tools, text="Previous", command=lambda:show(-1)).pack(side="left")
-    ttk.Button(tools, text="Next", command=lambda:show(1)).pack(side="left")
-    ttk.Checkbutton(tools, text="Reviewed this part", variable=approved).pack(side="left")
-    ttk.Button(tools, text="Copy for Discord", command=copy).pack(side="left")
+    ttk.Checkbutton(tools, text="Hide timestamps", variable=hide_times, command=changed).pack(side="left")
+    ttk.Button(actions, text="Previous", command=lambda:show(-1)).pack(side="left")
+    ttk.Button(actions, text="Next", command=lambda:show(1)).pack(side="left")
+    ttk.Checkbutton(actions, text="Reviewed this part", command=mark, variable=approved).pack(side="left")
+    ttk.Button(actions, text="Copy for Discord", command=copy).pack(side="left")
+    ttk.Button(tools, text="Copy all", command=copy_all).pack(side="left")
     tabs.bind("<<NotebookTabChanged>>", changed)
     win.protocol("WM_DELETE_WINDOW", close)

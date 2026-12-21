@@ -52,3 +52,9 @@ With the app closed, back up %LOCALAPPDATA%\RPGCompanion\campaigns before replac
 3. After stopping, select the saved session. **Draft player recap** offers to transcribe missing WAV tracks. It asks permission before paid processing. Optional price fields in Settings use your own estimates. Extra synthesis calls may increase the total.
 4. Read the draft against the transcript. Timestamps refer to approximate block starts. Spoken secrets can still appear. Use **Save edits** for a local copy in player-recap-edited.md. Older edits are retained under versions. **Review / copy** can reopen your edits without contacting OpenAI.
 5. Open **Discord messages**. Check each part, select **Reviewed this part**, then **Copy for Discord**. Paste manually and repeat with Next. Message splitting prefers headings and paragraphs and uses a conservative 1,900-unit limit. Remove pings and close markup before copying. The local preview may differ from Discord.
+
+## Desktop v0.5.1
+
+The session heading displays AI work and elapsed time. Recording time remains separate.
+In Review / copy, Edit Markdown retains the original gap list. Preview and Discord messages show a short warning. Hide timestamps affects those two views only.
+Check Reviewed this part for each message before copying it. Copy all is for saving the complete reviewed text elsewhere. Use Copy for Discord for one message at a time.

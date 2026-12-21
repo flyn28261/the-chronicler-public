@@ -160,6 +160,10 @@ class ReviewWindow(unittest.TestCase):
                     yield from walk(child)
             buttons={w.cget("text"):w for w in walk(win) if isinstance(w,(ttk.Button,ttk.Checkbutton))}
             editor=next(w for w in walk(win) if isinstance(w,tk.Text))
+            win.geometry("700x400")
+            root.update()
+            for name in ("Copy all", "Previous", "Next", "Copy for Discord", "Reviewed this part"):
+                self.assertTrue(buttons[name].winfo_ismapped(), name)
             editor.insert("end"," safely")
             buttons["Save edits"].invoke()
             self.assertEqual(core.read(folder/"player-recap-edited.md"),"- **Arrived** safely")
@@ -174,6 +178,19 @@ class ReviewWindow(unittest.TestCase):
                 buttons["Copy for Discord"].invoke()
                 copied.assert_called_once_with("- **Arrived** safely")
                 buttons["Copy for Discord"].invoke()
+                self.assertEqual(copied.call_count,1)
+                tabs.select(0)
+                root.update()
+                editor.insert("end", "\n" + "Line of text\n"*170)
+                tabs.select(2)
+                root.update()
+                copied.reset_mock()
+                buttons["Reviewed this part"].invoke()
+                buttons["Copy all"].invoke()
+                copied.assert_not_called()
+                buttons["Next"].invoke()
+                buttons["Reviewed this part"].invoke()
+                buttons["Copy all"].invoke()
                 self.assertEqual(copied.call_count,1)
 
 

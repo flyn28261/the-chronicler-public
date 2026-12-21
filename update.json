@@ -1,7 +1,7 @@
 {
   "format": 1,
-  "version": "0.5.0",
-  "notes": "Check audio and disk space, draft from the selected session, and review or copy Discord messages. The Watch Tower stays at 0.4.6. Cancel pending timers on exit.",
+  "version": "0.5.1",
+  "notes": "AI activity timer, visible recap controls, compact partial warnings and optional timestamp hiding.",
   "files": {
     "Foundry_Companion/capture.js": "accb46b5d8e4368b7f9905844f0040a45ff5c3fe6506ee799d6ad6e5a8192dd0",
     "Foundry_Companion/manifest.json": "d249795c7dd315a32d75e31ea1f6eadb50858b5026f8c8f90b715cbfd6504741",
@@ -9,7 +9,7 @@
     "Foundry_Companion/popup.html": "cab50736dfbca01e922bc3c85f127e18d279087ec74421ef85e36a72a16b52d4",
     "Foundry_Companion/popup.js": "fa343fe8f6fbaeb75f9c6ea11ff0daca2fe5865bdb3388385d071492b548119e",
     "Foundry_Companion/worker.js": "2ff002412407a7260a8c9018bd7cdb0b826cc5865dada9dbdbad995830dac6da",
-    "app.py": "20fa32cff7bc4d3f7cd5a391eb22397cd334438710330d75f12eb61a3202d1f9",
+    "app.py": "e307293a22f6879327408f2d1f7702cefda672b4cb7b49ee8aafd698c0c479d2",
     "core.py": "a4b16996e10e1f6469f8f70ecc8e14816f3a2f2b5eeb88e529ebf3aa5b7ea04e",
     "cosmere_rows.py": "845d9de3fea0670c08cd1f3102b46db56a532d6c85a567ef36e3c0697c014138",
     "dashboard.py": "2139000c05ac63ba235bac43d47d83204dc6da71a50613f52f9eeab69a35b947",
@@ -17,12 +17,12 @@
     "foundry_bridge.py": "b430f15331528d66bb59d8e402049d557b659534e3d8a900199c8c19dabd8721",
     "journal_markup.py": "d9b9f5507ea20e67ad3aef42908b3da8a8a5b6b24f346bb2b24ed1dd257667c4",
     "launcher.py": "030d41ee853826a67fb5338c6bb912cdd1f0334495ee910ba98091f1dc8b08bd",
-    "recap_review.py": "b69db9d112b985481399da8386b7e6c4289216b86f6c2f2daad0c773e7045fb6",
+    "recap_review.py": "b54f1833dd34e47987094de2ea61c3e14a970cf01d721a3a4ae2107fc6778b73",
     "recording.py": "dcb8673d892f6be8ae8a194c1e9f95addca137d0ed126aaca42c66b766fd5cea",
     "release_trust.py": "3a2e6d3c6b3e90d7c6648e0e2e3f4f0de5fd6fcb0db5fa934c503163e5d69df6",
     "sound_check.py": "7db54f139e0bf86990d1a72111ab5f7d3206afc4bd77001de7ac92f9df4761e2",
     "structured_data.py": "6e74426e71c186872fa42903daeaf5a8f97e0b5e6af967800814d285576e37c3",
-    "updater.py": "9ecd3bb890745f9fdf042a7b7f950d98e90aa9972846d3e51a7157e8df7628f8",
+    "updater.py": "0ea02468359047daaf66e7ff2295de24ca66b666afdfacb26979748633967ea3",
     "windows.lock": "f7909f400dd149b6098e93cbda1cccfeb7da35103b12b1a68f83f0f097c7838c"
   }
 }

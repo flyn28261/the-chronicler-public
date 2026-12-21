@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-echo Installing The Chronicler v0.5.0...
+echo Installing The Chronicler v0.5.1...
 where py >nul 2>nul
 if errorlevel 1 goto no_python
 py -3.12 -c "import struct; assert struct.calcsize('P') == 8" >nul 2>nul

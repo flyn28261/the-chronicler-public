@@ -1,4 +1,4 @@
-# The Chronicler v0.5.0
+# The Chronicler v0.5.1
 
 Windows desktop RPG recorder with the optional **The Watch Tower** Chrome extension. The app runs on the player's PC. It needs no Discord bot or server changes.
 
@@ -14,7 +14,7 @@ Choose the Windows ZIP under Assets. Extract it and run **Start.bat** with 64-bi
 
 [Privacy](PRIVACY.md) · [Security and publisher setup](SECURITY.md) · [License](LICENSE)
 
-**Desktop 0.5.0** adds a five-second audio check and editable Discord recaps. [Release notes](RELEASE-0.5.0.md) · [Windows packaging](PACKAGING.md). The Watch Tower remains at v0.4.6.
+**Desktop 0.5.1** adds AI activity feedback and improved Discord recap controls. [Release notes](RELEASE-0.5.1.md) · [Windows packaging](PACKAGING.md). The Watch Tower remains at v0.4.6.
 
 ## Getting started
 
