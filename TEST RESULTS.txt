@@ -1,11 +1,11 @@
 The Chronicler v0.5.1 release candidate with The Watch Tower v0.4.6
 
-Before the icon change, Windows ran 87 tests, passed 86 and skipped one.
-The icon candidate has 93 tests. On Linux, 85 passed, seven Tk tests
-could not open a display and the Windows shell test was skipped.
-Run Test before signing.bat on Windows to verify the current candidate.
+Windows publisher test run for the icon build (f8937e9)
+93 tests ran in 4.439 seconds. 92 passed, one POSIX-only test skipped.
+No failures or errors. This includes the Windows shell shortcut test.
+No signing or publishing was performed by the test runner.
 
 The simulated extension worker and offline 0.5.0 upgrade and restart passed.
 Seven package tests passed using a temporary test publisher in an isolated
 folder. The Windows archive contained the ten-size icon and launcher files.
-The real publisher signature has not been created for this candidate.
+The production signature and live Windows upgrade remain to be verified.
