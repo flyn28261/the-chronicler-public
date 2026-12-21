@@ -1,10 +1,10 @@
-# The Chronicler v0.5.1
+# The Chronicler v0.5.2
 
 Windows desktop RPG recorder with the optional **The Watch Tower** Chrome extension. The app runs on the player's PC. It needs no Discord bot or server changes.
 
 **[Download for Windows](https://github.com/flyn28261/the-chronicler-public/releases/latest)** · [First session and troubleshooting](GUIDE.md)
 
-For a new installation, choose **Chronicler-Public-0.5.1-Windows.zip** under Assets. Extract the full ZIP and run **Start.bat** with 64-bit Python 3.12 installed. Local recording needs no API key. Optional AI processing sends selected content to OpenAI and can incur charges. Get consent before recording.
+For a new installation, choose **Chronicler-Public-0.5.2-Windows.zip** under Assets. Extract the full ZIP and run **Start.bat** with 64-bit Python 3.12 installed. Local recording needs no API key. Optional AI processing sends selected content to OpenAI and can incur charges. Get consent before recording.
 
 | Desktop settings (v0.4.6) | Chrome extension (v0.4.6) |
 | --- | --- |
@@ -14,7 +14,7 @@ For a new installation, choose **Chronicler-Public-0.5.1-Windows.zip** under Ass
 
 [Privacy](PRIVACY.md) · [Security and publisher setup](SECURITY.md) · [License](LICENSE)
 
-**Desktop 0.5.1** adds AI activity feedback and improved Discord recap controls. [Release notes](RELEASE-0.5.1.md) · [Windows packaging](PACKAGING.md). The Watch Tower remains at v0.4.6.
+**Desktop 0.5.2** shows API key and cloud consent status and directs you to missing settings. [Release notes](RELEASE-0.5.2.md) · [Windows packaging](PACKAGING.md). The Watch Tower remains at v0.4.6.
 
 ## Getting started
 

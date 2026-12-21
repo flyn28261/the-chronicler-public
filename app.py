@@ -440,9 +440,18 @@ class App:
         ttk.Label(updates,textvariable=self.update_status,wraplength=550,justify="left").pack(anchor="w",pady=5)
         ttk.Separator(updates).pack(fill="x", pady=6)
         ttk.Label(updates,text="Audio & API settings",style="Title.TLabel").pack(anchor="w")
+        self.upload = tk.BooleanVar()
         self.key = tk.StringVar(value=os.getenv("OPENAI_API_KEY", ""))
         self.text_model = tk.StringVar(value=core.DEFAULT_TEXT)
         self.audio_model = tk.StringVar(value=core.DEFAULT_AUDIO)
+        self.api_status = tk.StringVar()
+        for variable in (self.key, self.upload):
+            variable.trace_add("write", self.refresh_api_status)
+        self.refresh_api_status()
+        ttk.Label(updates, textvariable=self.api_status, style="Small.TLabel",
+                  wraplength=560).pack(anchor="w", pady=4)
+        self.api_fields = {}
+        self.api_canvas = settings_canvas
         for r, label, var, secret in [
             (1, "API key", self.key, True),
             (2, "Text model", self.text_model, False),
@@ -450,6 +459,7 @@ class App:
         ]:
             ttk.Label(settings, text=label).grid(row=r, column=0, sticky="w", pady=4)
             e = ttk.Entry(settings, textvariable=var, show="*" if secret else "")
+            self.api_fields[str(var)] = e
             e.grid(row=r, column=1, sticky="ew", padx=(12, 0), pady=4)
             self.locked.append((e, "normal"))
         for r, label, attr in [(4, "Playback device", "out"), (5, "Microphone", "mic")]:
@@ -471,7 +481,6 @@ class App:
         self.mic.bind("<<ComboboxSelected>>",lambda _:self.show_space())
 
         self.consent = tk.BooleanVar()
-        self.upload = tk.BooleanVar()
         self.live = tk.BooleanVar(value=False)
         for i, (text, var) in enumerate(
             [
@@ -488,6 +497,8 @@ class App:
             8,
         ):
             ch = ttk.Checkbutton(settings, text=text, variable=var)
+            if var is self.upload:
+                self.api_fields[str(var)] = ch
             ch.grid(row=i, column=0, columnspan=2, sticky="w", pady=2)
             self.locked.append((ch, "normal"))
         ttk.Label(
@@ -1283,16 +1294,39 @@ class App:
             kinds.update(("chat", "combat"))
         return kinds
 
-    def credentials(self):
+    def refresh_api_status(self, *_):
+        key = "Key present (untested)" if self.key.get().strip() else "No API key"
+        consent = "Cloud consent confirmed" if self.upload.get() else "Cloud consent off"
+        self.api_status.set(f"{key}  •  {consent}  •  Local recording needs no key")
+
+    def api_warning(self, variable, message):
+        self.tabs.select(4)
+        canvas = self.api_canvas
+        canvas.update_idletasks()
+        field = self.api_fields[str(variable)]
+        height = field.master.winfo_height()
+        canvas.yview_moveto(max(0, field.winfo_y() - 24) / max(1, height))
+        field.focus_set()
+        messagebox.showwarning("Audio & API settings", message)
+
+    def credentials(self, *, audio=False):
         if not self.upload.get():
-            raise ValueError("Confirm consent to send material to OpenAI first.")
-        if not self.key.get().strip():
-            raise ValueError("Enter your OpenAI API key first.")
-        return (
-            OpenAI(api_key=self.key.get().strip(), timeout=90, max_retries=1),
-            self.audio_model.get().strip(),
-            self.text_model.get().strip(),
-        )
+            return self.api_warning(self.upload, "Cloud consent is off. Only check the OpenAI consent box if everyone agrees to sharing the selected material.")
+        key = self.key.get().strip()
+        if not key:
+            return self.api_warning(self.key, "Enter an OpenAI API key for this launch or set OPENAI_API_KEY before starting The Chronicler.")
+        model = self.text_model.get().strip()
+        if not model:
+            return self.api_warning(self.text_model, "Enter a text model for AI notes and answers.")
+        speech = self.audio_model.get().strip()
+        if audio and not speech:
+            return self.api_warning(self.audio_model, "Enter an audio model for transcription.")
+        try:
+            client = OpenAI(api_key=key, timeout=90, max_retries=1)
+        except Exception:
+            messagebox.showwarning("API", "The OpenAI client could not start. Check your installation and connection settings.")
+            return None
+        return client, speech, model
 
     def launch(self, fn):
         if self.busy:
@@ -1329,13 +1363,8 @@ class App:
         live = self.live.get()
         creds = None
         if live:
-            try:
-                creds = self.credentials()
-            except Exception as e:
-                self.tabs.select(4)
-                messagebox.showwarning(
-                    "API", "Confirm cloud consent and check API key and model settings."
-                )
+            creds = self.credentials(audio=True)
+            if creds is None:
                 return
         p = self.campaign()
         s = core.new_session(p)
@@ -1492,13 +1521,8 @@ class App:
         p = self.campaign()
         if not s:
             return
-        try:
-            creds = self.credentials()
-        except Exception as e:
-            self.tabs.select(4)
-            messagebox.showwarning(
-                "API", "Confirm cloud consent and check API key and model settings."
-            )
+        creds = self.credentials()
+        if creds is None:
             return
         try:
             recover(s)
@@ -1519,6 +1543,9 @@ class App:
             if not core.read(file.with_suffix(".transcript.txt")).strip():
                 with wave.open(str(file), "rb") as src:
                     minutes += src.getnframes() / src.getframerate()
+        if minutes and not creds[1]:
+            self.api_warning(self.audio_model, "Enter an audio model for transcription.")
+            return
         estimate = "Set both estimated rates in Settings for a dollar estimate."
         if self.audio_rate.get().strip() and self.note_rate.get().strip():
             try:
@@ -1553,14 +1580,10 @@ class App:
         question = self.question.get().strip()
         if not question or self.ask_running:
             return
-        try:
-            c, a, m = self.credentials()
-        except Exception as e:
-            self.tabs.select(4)
-            messagebox.showwarning(
-                "API", "Confirm cloud consent and check API key and model settings."
-            )
+        creds = self.credentials()
+        if creds is None:
             return
+        c, a, m = creds
         kinds = self.approved()
         refs = self.send_refs.get()
 
@@ -1608,19 +1631,18 @@ class App:
         if not s:
             messagebox.showinfo("Player recap", "Choose a saved session first.")
             return
-        try:
-            c, a, m = self.credentials()
-        except Exception as e:
-            self.tabs.select(4)
-            messagebox.showwarning(
-                "API", "Confirm cloud consent and check API key and model settings."
-            )
+        creds = self.credentials()
+        if creds is None:
             return
+        c, a, m = creds
         wavs = [w for w in sorted(s.glob("*.wav"))
                 if not core.read(w.with_suffix(".transcript.txt")).strip()]
         if wavs and messagebox.askyesno("Transcribe for player recap",
                 f"{len(wavs)} audio files have no transcript. Include these files in paid processing? "
                 "No keeps existing transcripts only."):
+            if wavs and not a:
+                self.api_warning(self.audio_model, "Enter an audio model for transcription.")
+                return
             minutes = 0
             for file in wavs:
                 with wave.open(str(file), "rb") as src:

@@ -10,6 +10,17 @@ class Desktop(unittest.TestCase):
                 root=tk.Tk()
                 try:
                     ui=app.App(root);root.update_idletasks()
+                    ui.key.set("")
+                    self.assertIn("No API key", ui.api_status.get())
+                    ui.key.set("test-placeholder")
+                    self.assertIn("untested", ui.api_status.get())
+                    self.assertNotIn("test-placeholder", ui.api_status.get())
+                    ui.upload.set(False)
+                    with patch.object(app.messagebox, "showwarning") as warning:
+                        self.assertIsNone(ui.credentials())
+                        self.assertIn("consent", warning.call_args.args[1])
+                    self.assertEqual(ui.tabs.index("current"), 4)
+                    ui.key.set("")
                     self.assertEqual([ui.dashboard_tabs.tab(x,'text') for x in ui.dashboard_tabs.tabs()],['Character','Inventory','Combat','Quests & NPCs'])
                     p=ui.campaign();s=core.new_session(p);ui.changed();token=ui.bridge.start(s)
                     ui.bridge.accept('Bearer '+token,{'snapshots':[{'kind':'inventory','text':'Test spear','actor':'Test','section':'inventory','structured':[{'group':'Inventory','label':'Test spear','value':'1','extra':'Weapon','key':'item1'}]}]});ui.load_session()
