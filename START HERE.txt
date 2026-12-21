@@ -5,6 +5,8 @@ THE CHRONICLER 0.5.1  |  WINDOWS 64-BIT
 2. Install 64-bit Python 3.12 with Tcl/Tk and the py launcher if needed.
 3. Extract the complete ZIP to a NEW writable folder. Double-click Start.bat.
    Allow setup to finish. The full ZIP contains the Windows dependency wheels.
+   The command window closes once setup and launch are complete.
+   Keep the tools folder beside Start.bat.
    After first launch, use The Chronicler shortcut beside Start.bat.
    For a desktop icon, use Settings > Create desktop shortcut.
 4. Choose your campaign FIRST. Switching campaigns resets permissions.

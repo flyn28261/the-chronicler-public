@@ -4,10 +4,13 @@ on:
   release:
     types: [published]
   push:
-    branches: [main, build/windows-packaging, release/v0.5.0, release/v0.5.1]
+    branches: [main, build/windows-packaging, release/v0.5.0, release/v0.5.1, fix/windowed-launch]
     paths:
       - '.github/workflows/package-windows.yml'
       - 'tools/package_windows.py'
+      - 'Start.bat'
+      - 'tools/windowed.py'
+      - 'test_windowed.py'
       - 'release-public.json'
       - 'update.json'
 permissions:

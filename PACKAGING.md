@@ -6,4 +6,4 @@
 4. Publish a normal GitHub release for the reviewed commit with tag vX.Y.Z. No ZIP upload is needed. The release workflow checks the tag against the signed manifest, runs the desktop and worker tests, verifies every runtime file and dependency, and attaches a Windows ZIP and SHA-256 file. Only the upload job receives write access.
 5. Check the release assets after the run. If an asset is already present the workflow leaves it alone. Investigate failures before retrying. A release can be visible before its assets arrive.
 
-The signing proof covers the runtime manifest. It does not sign the ZIP, Windows batch files or documentation. Review packaging and workflow changes independently. Never upload signing credentials to GitHub.
+The signing proof covers the runtime manifest. It does not sign the ZIP, Windows batch files, tools/windowed.py or documentation. Review packaging and workflow changes independently. Never upload signing credentials to GitHub.

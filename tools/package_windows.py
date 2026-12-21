@@ -12,7 +12,7 @@ import build_feed
 import release_trust
 
 PUBLISHER = "J6DeAW8pOn82DU7RDTrBssNsb2gQF/Akl0IxDxTONJ4="
-EXTRAS = """Start.bat|Setup.bat|TheChronicler.ico|START HERE.txt|FOUNDRY START HERE.txt|README.md|GUIDE.md|SECURITY.md|PRIVACY.md|LICENSE|LICENSE-GPL-3.0|LICENSE-MIT|ROADMAP.md|AUDIT-044.md|TEST RESULTS.txt|Foundry_Companion/INSTALL.txt|docs/settings.webp|docs/extension.webp|update.json|release-public.json|publisher.pub""".split("|")
+EXTRAS = """Start.bat|tools/windowed.py|Setup.bat|TheChronicler.ico|START HERE.txt|FOUNDRY START HERE.txt|README.md|GUIDE.md|SECURITY.md|PRIVACY.md|LICENSE|LICENSE-GPL-3.0|LICENSE-MIT|ROADMAP.md|AUDIT-044.md|TEST RESULTS.txt|Foundry_Companion/INSTALL.txt|docs/settings.webp|docs/extension.webp|update.json|release-public.json|publisher.pub""".split("|")
 
 
 def require(check, reason):

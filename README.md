@@ -28,6 +28,12 @@ Run **Start.bat** once. On Windows, The Chronicler creates a **The Chronicler** 
 
 If Windows blocks shortcut creation, Start.bat still works. To make a shortcut manually, right-click Start.bat and select **Show more options → Create shortcut**. Open the shortcut’s **Properties → Shortcut → Change Icon → Browse** and pick **TheChronicler.ico** in the installation folder. If you move the folder, remove the old shortcut and run Start.bat again.
 
+### Windowed startup
+
+Launch with the d20 shortcut or **Start.bat**. The command window closes after setup and launch. It can appear briefly while Windows runs the batch file. Startup failures show a dialog.
+
+Existing installations need the launcher patch once. Close the app, right-click the shortcut and choose **Open file location**. Extract both **Start.bat** and the **tools** folder into that original folder, replacing Start.bat. Keep the existing shortcut. In-app updates run in a separate folder and leave these startup files in place.
+
 ## Desktop updates
  
 Settings shows the running version above the update button. After an upgrade, it also shows the previous version when available. A fresh install shows Original installation.

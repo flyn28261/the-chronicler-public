@@ -2,6 +2,7 @@ import json
 import shutil
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -22,6 +23,13 @@ class Package(unittest.TestCase):
 
     def build(self):
         return pw.package(self.root, self.root / "dist", self.tag)
+
+    def test_windowed_entry_point(self):
+        with zipfile.ZipFile(self.build()) as archive:
+            folder = "Chronicler-Public-" + self.tag[1:] + "/"
+            self.assertIn(b"pythonw.exe", archive.read(folder + "Start.bat"))
+            self.assertEqual(archive.read(folder + "tools/windowed.py"),
+                             (self.root / "tools/windowed.py").read_bytes())
 
     def test_changed_file(self):
         (self.root / "app.py").write_bytes(b"changed")
