@@ -22,6 +22,12 @@ Back up the campaign folder and extract into a new directory. Use 64-bit Python 
 
 Select or create a campaign, choose Player or GM, and confirm permissions with the group. Use separate campaigns for separate worlds or roles. The app initially offers Cosmere RPG and Dungeon Crawler Carl. Switching campaigns resets permissions. Review them again if participants change. An API key is unnecessary for recording.
 
+### Launch with the d20 and quill
+
+Run **Start.bat** once. On Windows, The Chronicler creates a **The Chronicler** shortcut next to Start.bat. Use **Settings → Create desktop shortcut** to put one on your desktop. The shortcut always opens the original Start.bat, including after an update. Keep the installation folder in place.
+
+If Windows blocks shortcut creation, Start.bat still works. To make a shortcut manually, right-click Start.bat and select **Show more options → Create shortcut**. Open the shortcut’s **Properties → Shortcut → Change Icon → Browse** and pick **TheChronicler.ico** in the installation folder. If you move the folder, remove the old shortcut and run Start.bat again.
+
 ## Desktop updates
  
 Settings shows the running version above the update button. After an upgrade, it also shows the previous version when available. A fresh install shows Original installation.

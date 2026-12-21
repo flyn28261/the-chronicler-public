@@ -1,7 +1,7 @@
 {
   "format": 1,
   "version": "0.5.1",
-  "notes": "AI activity timer, visible recap controls, compact partial warnings, optional timestamp hiding and Copy all after review.",
+  "notes": "New d20 and quill launcher icon, optional desktop shortcut, AI activity timer, Discord recap controls, compact partial warnings and optional timestamp hiding.",
   "files": {
     "Foundry_Companion/capture.js": "accb46b5d8e4368b7f9905844f0040a45ff5c3fe6506ee799d6ad6e5a8192dd0",
     "Foundry_Companion/manifest.json": "d249795c7dd315a32d75e31ea1f6eadb50858b5026f8c8f90b715cbfd6504741",
@@ -9,7 +9,8 @@
     "Foundry_Companion/popup.html": "cab50736dfbca01e922bc3c85f127e18d279087ec74421ef85e36a72a16b52d4",
     "Foundry_Companion/popup.js": "fa343fe8f6fbaeb75f9c6ea11ff0daca2fe5865bdb3388385d071492b548119e",
     "Foundry_Companion/worker.js": "2ff002412407a7260a8c9018bd7cdb0b826cc5865dada9dbdbad995830dac6da",
-    "app.py": "e307293a22f6879327408f2d1f7702cefda672b4cb7b49ee8aafd698c0c479d2",
+    "app.py": "91b873a8bb5399208c220c2b54b137a4c0a2f9dfb0b276a774d52bdada273ea9",
+    "chronicler_icon.py": "f5901692524ed34c7e1d4225a858310cd025a3eb18525e5e551fa3fa0ea27841",
     "core.py": "a4b16996e10e1f6469f8f70ecc8e14816f3a2f2b5eeb88e529ebf3aa5b7ea04e",
     "cosmere_rows.py": "845d9de3fea0670c08cd1f3102b46db56a532d6c85a567ef36e3c0697c014138",
     "dashboard.py": "2139000c05ac63ba235bac43d47d83204dc6da71a50613f52f9eeab69a35b947",
@@ -20,6 +21,7 @@
     "recap_review.py": "b54f1833dd34e47987094de2ea61c3e14a970cf01d721a3a4ae2107fc6778b73",
     "recording.py": "dcb8673d892f6be8ae8a194c1e9f95addca137d0ed126aaca42c66b766fd5cea",
     "release_trust.py": "3a2e6d3c6b3e90d7c6648e0e2e3f4f0de5fd6fcb0db5fa934c503163e5d69df6",
+    "shortcut.py": "d9938ddd5f1daba221fef5daf2afa21a816b06e01ac723da95270e0ba5b58b6e",
     "sound_check.py": "7db54f139e0bf86990d1a72111ab5f7d3206afc4bd77001de7ac92f9df4761e2",
     "structured_data.py": "6e74426e71c186872fa42903daeaf5a8f97e0b5e6af967800814d285576e37c3",
     "updater.py": "0ea02468359047daaf66e7ff2295de24ca66b666afdfacb26979748633967ea3",

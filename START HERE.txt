@@ -5,6 +5,8 @@ THE CHRONICLER 0.5.1  |  WINDOWS 64-BIT
 2. Install 64-bit Python 3.12 with Tcl/Tk and the py launcher if needed.
 3. Extract the complete ZIP to a NEW writable folder. Double-click Start.bat.
    Allow setup to finish. The full ZIP contains the Windows dependency wheels.
+   After first launch, use The Chronicler shortcut beside Start.bat.
+   For a desktop icon, use Settings > Create desktop shortcut.
 4. Choose your campaign FIRST. Switching campaigns resets permissions.
    Select Audio & API settings. Confirm recording consent and both devices.
    Leave paid live processing off for local recording. The API key is optional

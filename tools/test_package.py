@@ -27,6 +27,10 @@ class Package(unittest.TestCase):
         (self.root / "app.py").write_bytes(b"changed")
         self.assertRaises(ValueError, self.build)
 
+    def test_changed_icon(self):
+        (self.root / "TheChronicler.ico").write_bytes(b"changed")
+        self.assertRaises(ValueError, self.build)
+
     def test_unexpected_key(self):
         with patch.object(pw, "PUBLISHER", "untrusted"):
             self.assertRaises(ValueError, self.build)

@@ -12,6 +12,8 @@ import pyaudiowpatch as pa
 from openai import OpenAI
 import core
 import updater
+import shortcut
+import subprocess
 import sound_check, recap_review
 import journal_markup
 import foundry_bridge
@@ -43,6 +45,11 @@ class App:
         self.active_session = None
         self.ask_running = False
         root.title("RPG Companion | The Chronicler")
+        if os.name == "nt":
+            try:
+                root.iconbitmap(default=str(shortcut.icon_path(updater.HOME)))
+            except (OSError, tk.TclError):
+                pass  # The recorder still works without shell integration.
         root.geometry("1240x820")
         root.minsize(1050, 740)
         self.started_at = None
@@ -421,6 +428,11 @@ class App:
         ttk.Label(updates, textvariable=self.installation_info, wraplength=550).pack(anchor="w")
         self.check_button = ttk.Button(updates, text="Check for updates", command=self.check_updates)
         self.check_button.pack(anchor="w", pady=5)
+        if os.name == "nt":
+            link_button = ttk.Button(updates, text="Create desktop shortcut",
+                                     command=lambda: self.make_shortcut(desktop=True))
+            link_button.pack(anchor="w", pady=(0, 5))
+            self.locked.append((link_button, "normal"))
         self.auto_check = ttk.Checkbutton(updates, text="Check on startup (ask before installing)",
                                           variable=self.check_on_launch, command=self.save_update_preference)
         self.auto_check.pack(anchor="w")
@@ -758,6 +770,23 @@ class App:
             self.clock.set(f"{elapsed//3600:02d}:{elapsed//60%60:02d}:{elapsed%60:02d}")
         else:
             self.record_state.set("PROCESSING" if self.busy else "IDLE")
+
+    def make_shortcut(self, *, desktop=False):
+        def work():
+            try:
+                created = shortcut.create(updater.HOME, desktop=desktop)
+            except (OSError, subprocess.SubprocessError, KeyError):
+                if desktop:
+                    self.event("status", "Shortcut unavailable. Open Start.bat in the installation folder.")
+                return
+            if desktop:
+                self.event("status", "The Chronicler shortcut created on your desktop." if created
+                           else "The Chronicler is already on your desktop. Existing shortcut kept.")
+
+        if desktop:
+            self.launch(work)
+        elif os.name == "nt":
+            threading.Thread(target=work, daemon=True).start()
 
     def save_update_preference(self):
         path = updater.HOME / ".check-updates"
@@ -1657,6 +1686,7 @@ if __name__ == "__main__":
     def on_start():
         dialog = ui.startup_permissions()
         updater.confirm_start()
+        ui.make_shortcut()
         ui.installation_info.set(updater.installation_status())
         if os.environ.get("CHRONICLER_TRIAL"):
             ui.status.set(f"Updated successfully to The Chronicler v{updater.VERSION}.")
