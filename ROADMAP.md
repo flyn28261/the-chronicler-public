@@ -76,7 +76,7 @@ Target workflow: confirm permissions, pair Foundry if desired, check audio, reco
 
 - [ ] Expand Cosmere RPG support.
 - [ ] Add Dungeon Crawler Carl campaign support.
-- [ ] Investigate Alchemy VTT integration.
+- [x] Open Foundry VTT pairing directly from the session controls.
 - [ ] Explore speaker identification.
 - [ ] Support custom campaign themes.
 - [ ] Export PDF session reports.

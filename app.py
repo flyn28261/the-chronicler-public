@@ -344,6 +344,9 @@ class App:
             controls, "Stop & finish", self.stop, False, "Stop.TButton"
         )
         self.stop_btn.configure(state="disabled")
+        self.pair_foundry_btn = self.btn(
+            controls, "Pair Foundry", lambda: self.tabs.select(ft), True
+        )
         self.levels = tk.StringVar(
             value="Local recording • check the selected playback device"
         )
@@ -560,7 +563,7 @@ class App:
         self.locked.append((cb, "normal"))
         ttk.Label(
             ft,
-            text="Copy the pairing code before recording. Pair Chrome now; capture waits for Start new session. Pause or finish stops incoming capture.",
+            text="Open your Foundry VTT game in Chrome. Paste the code into The Watch Tower, select approved sources and start monitoring. Capture begins with Start new session and stops on pause or finish.",
             style="Small.TLabel",
             wraplength=600,
         ).pack(anchor="w")
@@ -617,7 +620,7 @@ class App:
         self.btn(row, "Review / copy", self.review_recap, True)
         ttk.Label(
             main,
-            text="PRIVATE JOURNAL   /   No automatic posting to Discord or Alchemy.",
+            text="PRIVATE JOURNAL   /   No automatic posting to Discord or Foundry VTT.",
             style="Small.TLabel",
         ).pack(side="bottom", anchor="w", pady=(0, 8))
         self.tabs.pack(fill="both", expand=True, pady=(0, 8))
@@ -1230,7 +1233,7 @@ class App:
                 tab,
                 val
                 or (
-                    "Your chronicle awaits.\n\nStart a session to record the party’s adventures. Live notes appear as audio is processed.\n\nBefore your first session\n• Open Settings and choose your playback device and microphone.\n• Confirm recording and cloud-processing consent.\n• Import relevant rulebooks and campaign notes into the vault.\n\nNothing is posted automatically to Discord or Alchemy."
+                    "Your chronicle awaits.\n\nStart a session to record the party’s adventures. Live notes appear as audio is processed.\n\nBefore your first session\n• Open Settings and choose your playback device and microphone.\n• Confirm recording consent. Cloud processing requires separate consent.\n• For Foundry VTT, choose Pair Foundry and connect The Watch Tower in Chrome.\n• Import relevant rulebooks and campaign notes into the vault.\n\nNothing is posted automatically to Discord or Foundry VTT."
                     if tab == "Live notes" and not s
                     else "No content yet."
                 ),

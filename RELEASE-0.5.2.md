@@ -1,3 +1,7 @@
+## Foundry VTT
+
+Choose **Pair Foundry** next to the session controls to open The Watch Tower setup. Opening the tab leaves capture off until you opt in. No Foundry server module or journal is required.
+
 ## Easier AI setup
 
 Open **Settings → Audio & API settings** to see whether a key is present and whether cloud consent is on. The indicator checks local fields only. It cannot confirm account access, billing or model availability.

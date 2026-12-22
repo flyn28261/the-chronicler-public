@@ -1,7 +1,7 @@
 {
   "format": 1,
   "version": "0.5.2",
-  "notes": "See API key and cloud consent status in Settings. AI actions highlight missing fields. Local recording remains key-free.",
+  "notes": "Pair Foundry VTT from the session controls. See API key and cloud consent status in Settings. AI actions highlight missing fields. Local recording remains key-free.",
   "files": {
     "Foundry_Companion/capture.js": "accb46b5d8e4368b7f9905844f0040a45ff5c3fe6506ee799d6ad6e5a8192dd0",
     "Foundry_Companion/manifest.json": "d249795c7dd315a32d75e31ea1f6eadb50858b5026f8c8f90b715cbfd6504741",
@@ -9,7 +9,7 @@
     "Foundry_Companion/popup.html": "cab50736dfbca01e922bc3c85f127e18d279087ec74421ef85e36a72a16b52d4",
     "Foundry_Companion/popup.js": "fa343fe8f6fbaeb75f9c6ea11ff0daca2fe5865bdb3388385d071492b548119e",
     "Foundry_Companion/worker.js": "2ff002412407a7260a8c9018bd7cdb0b826cc5865dada9dbdbad995830dac6da",
-    "app.py": "80ee03dc22685bfb8fe4ba6b64415fc6c0ff146da849d1dd1fa128258820ca9c",
+    "app.py": "806fb36a47d72f651b4d75c751fa3757c0e17acc148005079803d4f2af6de48d",
     "chronicler_icon.py": "f5901692524ed34c7e1d4225a858310cd025a3eb18525e5e551fa3fa0ea27841",
     "core.py": "a4b16996e10e1f6469f8f70ecc8e14816f3a2f2b5eeb88e529ebf3aa5b7ea04e",
     "cosmere_rows.py": "845d9de3fea0670c08cd1f3102b46db56a532d6c85a567ef36e3c0697c014138",

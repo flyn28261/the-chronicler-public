@@ -21,8 +21,8 @@ Leave paid live processing off to try local recording without an API key. Start 
 
 With GM approval, open chrome://extensions, disable older copies, enable Developer mode and choose **Load unpacked**. Select Foundry_Companion from the extracted ZIP. Keep that folder in place. Desktop updates leave the installed Chrome extension alone.
 
-1. Select the campaign first. Open **Foundry** in the desktop app and enable capture. Keep the pairing code private.
-2. Open your game in Chrome. Open just your character sheet. Check the game address in The Watch Tower, enter your character name exactly as displayed and paste the code.
+1. Select the campaign first. Click **Pair Foundry** beside the recording controls or open the **Foundry** tab. Enable capture with GM approval. Keep the pairing code private.
+2. Join the correct Foundry VTT world in Chrome and wait for the game to load. Open just your character sheet. Check the game address in The Watch Tower, enter your character name exactly as displayed and paste the code.
 3. Select approved sources, confirm consent and choose **Start monitoring**. Begin recording in the desktop app. Visit the sheet tabs you want to capture and check that observations arrive.
 4. Stop monitoring after play. Pair again after a reload or when the next session starts.
 
