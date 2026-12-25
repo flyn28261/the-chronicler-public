@@ -58,3 +58,9 @@ With the app closed, back up %LOCALAPPDATA%\RPGCompanion\campaigns before replac
 The session heading displays AI work and elapsed time. Recording time remains separate.
 In Review / copy, Edit Markdown retains the original gap list. Preview and Discord messages show a short warning. Hide timestamps affects those two views only.
 Check Reviewed this part for each message before copying it. Copy all is for saving the complete reviewed text elsewhere. Use Copy for Discord for one message at a time.
+
+## Choose local AI storage (development preview)
+
+Go to **Settings → Local AI storage → Choose drive or folder**. Select a writable drive or folder. The app creates a **Chronicler Models** folder there and remembers it for your Windows account. **Refresh space** checks availability and free space. Cancel keeps the previous choice.
+
+This prepares storage for future local models. It does not install models, change OpenAI processing, move existing downloads or relocate recordings and campaigns.

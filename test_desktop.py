@@ -10,6 +10,13 @@ class Desktop(unittest.TestCase):
                 root=tk.Tk()
                 try:
                     ui=app.App(root);root.update_idletasks()
+                    with patch.object(app.model_storage, "preference", return_value=Path(d)/"prefs.json"):
+                        with patch.object(app.filedialog, "askdirectory", return_value=d):
+                            ui.storage_picker.invoke()
+                        self.assertIn("GiB free", ui.storage_status.get())
+                        with patch.object(app.filedialog, "askdirectory", return_value=""):
+                            ui.storage_picker.invoke()
+                        self.assertEqual(app.model_storage.current(), Path(d)/"Chronicler Models")
                     ui.key.set("")
                     self.assertIn("No API key", ui.api_status.get())
                     ui.key.set("test-placeholder")

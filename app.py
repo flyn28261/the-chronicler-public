@@ -15,6 +15,7 @@ import updater
 import shortcut
 import subprocess
 import sound_check, recap_review
+import model_storage
 import journal_markup
 import foundry_bridge
 from dashboard import Dashboard
@@ -546,6 +547,17 @@ class App:
         ]:
             ttk.Label(settings, text=title).grid(row=row, column=0, sticky="w")
             ttk.Entry(settings, textvariable=var).grid(row=row, column=1, sticky="ew")
+        storage = ttk.LabelFrame(settings, text="Local AI storage", padding=10)
+        storage.grid(row=18, column=0, columnspan=2, sticky="ew", pady=12)
+        self.storage_status = tk.StringVar(value=model_storage.status())
+        ttk.Label(storage, textvariable=self.storage_status, wraplength=520).pack(anchor="w")
+        ttk.Label(storage, text="Choose a drive or folder for future model downloads. "
+                  "Existing files stay where they are. Local processing is not enabled by this setting.",
+                  wraplength=520).pack(anchor="w", pady=5)
+        buttons = ttk.Frame(storage)
+        buttons.pack(anchor="w")
+        self.storage_picker = self.btn(buttons, "Choose drive or folder", self.pick_model_drive, True)
+        self.btn(buttons, "Refresh space", lambda: self.storage_status.set(model_storage.status()))
         ft = ttk.Frame(self.tabs, padding=12)
         self.tabs.add(ft, text="Foundry")
         ttk.Label(
@@ -801,6 +813,19 @@ class App:
             self.launch(work)
         elif os.name == "nt":
             threading.Thread(target=work, daemon=True).start()
+
+    def pick_model_drive(self):
+        folder = filedialog.askdirectory(parent=self.root, mustexist=True,
+            title="Choose where to store the Chronicler Models folder")
+        if not folder:
+            return
+        try:
+            model_storage.select(folder)
+        except (OSError, ValueError):
+            messagebox.showwarning("Local AI storage",
+                "Could not save this location. Choose a writable drive or folder. "
+                "Your previous choice is unchanged.", parent=self.root)
+        self.storage_status.set(model_storage.status())
 
     def save_update_preference(self):
         path = updater.HOME / ".check-updates"
