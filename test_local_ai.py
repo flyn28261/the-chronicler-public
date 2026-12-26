@@ -65,13 +65,15 @@ class Engines(unittest.TestCase):
                 ai.download_speech(self.root, print)
         self.assertFalse(self.weights.exists())
 
-    def test_isolated_server_and_cleanup(self):
+    @patch.object(ai, "own_process_tree", return_value=None)
+    def test_isolated_server_and_cleanup(self, own):
         with patch.dict(os.environ, {"OPENAI_API_KEY":"private", "OLLAMA_HOST":"external", "HTTPS_PROXY":"private"}), \
                 patch.object(ai.subprocess, "Popen") as start, patch.object(self.server, "request"):
             start.return_value.poll.return_value = None
             self.server.start(self.root, self.exe)
             self.server.start(self.root, self.exe)
             start.assert_called_once()
+            own.assert_called_once_with(start.return_value)
             env = start.call_args.kwargs["env"]
             self.assertEqual(env["OLLAMA_NO_CLOUD"], "1")
             self.assertEqual(env["OLLAMA_MODELS"], str(self.root / "ollama"))
@@ -230,3 +232,42 @@ class Engines(unittest.TestCase):
             finally:
                 endpoint.shutdown()
                 thread.join(2)
+
+    def test_job_does_not_target_other_processes(self):
+        proc = self.server.process = MagicMock()
+        proc.poll.return_value = None
+        close = self.server.close_job = MagicMock()
+        self.server.stop()
+        self.server.stop()
+        close.assert_called_once()
+        proc.terminate.assert_not_called()
+        proc.wait.assert_called_once()
+
+    def test_supervision_failure_stops_child(self):
+        with patch.object(ai.subprocess, "Popen") as start, patch.object(ai, "own_process_tree", side_effect=OSError), patch.object(self.server, "request") as request:
+            start.return_value.poll.return_value = None
+            with self.assertRaises(ai.LocalError):
+                self.server.start(self.root, self.exe)
+            start.return_value.terminate.assert_called_once()
+            request.assert_not_called()
+            self.assertIsNone(self.server.process)
+
+    @unittest.skipUnless(os.name == "nt", "Windows job object")
+    def test_windows_runner_exits_with_server(self):
+        import sys, subprocess
+        with subprocess.Popen([sys.executable, "-c", "import subprocess,sys; input(); p=subprocess.Popen([sys.executable,'-c','import time; time.sleep(12)']);print(p.pid,flush=True);p.wait()"],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as proc:
+            self.server.process = proc
+            try:
+                self.server.close_job = ai.own_process_tree(proc)
+                proc.stdin.write("go\n")
+                proc.stdin.flush()
+                import _winapi
+                child = _winapi.OpenProcess(0x100000, False, int(proc.stdout.readline()))
+                try:
+                    self.server.stop()
+                    self.assertEqual(_winapi.WaitForSingleObject(child, 4000), 0)
+                finally:
+                    _winapi.CloseHandle(child)
+            finally:
+                self.server.stop()

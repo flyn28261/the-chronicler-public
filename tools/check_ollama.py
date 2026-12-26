@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import sys
 import tempfile
+import time
 import urllib.request
 import zipfile
 
@@ -49,6 +50,17 @@ def check():
             print("PASS: local Qwen answered the campaign question on Windows CPU")
         finally:
             server.stop()
+            # A worker can still be releasing its mapped DLLs after the server exits.
+            # Confirm the directory can actually be removed on Windows.
+            for attempt in range(30):
+                try:
+                    shutil.rmtree(root / "lib")
+                    break
+                except PermissionError:
+                    if attempt == 29:
+                        raise
+                    time.sleep(.1)
+            print("PASS: released Ollama runtime files")
 
 
 if __name__ == "__main__":

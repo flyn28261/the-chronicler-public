@@ -135,16 +135,63 @@ class Speech:
             return value
 
 
+def own_process_tree(proc):
+    """Close only this server and its workers, including after an unexpected GUI exit."""
+    if os.name != "nt":
+        return None
+    import ctypes as c
+    from ctypes.wintypes import HANDLE, DWORD, BOOL
+
+    # JOBOBJECT_EXTENDED_LIMIT_INFORMATION, including the nested basic limits.
+    class Basic(c.Structure):
+        _fields_ = [("user", c.c_int64), ("total", c.c_int64), ("flags", DWORD),
+                    ("min", c.c_size_t), ("max", c.c_size_t), ("count", DWORD),
+                    ("cpu", c.c_size_t), ("priority", DWORD), ("schedule", DWORD)]
+
+    class Extended(c.Structure):
+        _fields_ = [("basic", Basic), ("counters", c.c_uint64 * 6),
+                    ("memory", c.c_size_t * 4)]
+
+    kernel = c.WinDLL("kernel32", use_last_error=True)
+    create = kernel.CreateJobObjectW
+    create.argtypes, create.restype = (c.c_void_p, c.c_wchar_p), HANDLE
+    configure = kernel.SetInformationJobObject
+    configure.argtypes, configure.restype = (HANDLE, c.c_int, c.c_void_p, DWORD), BOOL
+    assign = kernel.AssignProcessToJobObject
+    assign.argtypes, assign.restype = (HANDLE, HANDLE), BOOL
+    close = kernel.CloseHandle
+    close.argtypes, close.restype = (HANDLE,), BOOL
+    job = create(None, None)
+    if not job:
+        raise c.WinError(c.get_last_error())
+    try:
+        limits = Extended()
+        limits.basic.flags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        if not configure(job, 9, c.byref(limits), c.sizeof(limits)):
+            raise c.WinError(c.get_last_error())
+        if not assign(job, int(proc._handle)):  # CPython Windows process handle
+            raise c.WinError(c.get_last_error())
+    except BaseException:
+        close(job)
+        raise
+    return lambda: close(job)
+
+
 class Ollama:
     """A separate loopback-only server for the selected model directory."""
     def __init__(self):
         self.process = self.root = self.exe = self.port = None
+        self.close_job = None
 
     def stop(self):
         with LOCK:
             proc = self.process
+            close_job, self.close_job = self.close_job, None
+            if close_job:
+                close_job()
             if proc and proc.poll() is None:
-                proc.terminate()
+                if not close_job:
+                    proc.terminate()
                 try:
                     proc.wait(timeout=5)
                 except subprocess.TimeoutExpired:
@@ -197,6 +244,11 @@ class Ollama:
         self.process = subprocess.Popen([str(exe), "serve"], env=env, cwd=exe.parent,
                                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                         stderr=subprocess.DEVNULL, creationflags=HIDDEN)
+        try:
+            self.close_job = own_process_tree(self.process)
+        except OSError:
+            self.stop()
+            raise LocalError("Windows could not supervise the local Ollama service. Check desktop permissions.") from None
         self.root, self.exe = root, exe
         for _ in range(40):
             if self.process.poll() is not None:
