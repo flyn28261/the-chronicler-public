@@ -1,10 +1,12 @@
-# The Chronicler v0.5.2
+# The Chronicler v0.6.0 • Local AI preview
 
 Windows desktop RPG recorder with the optional **The Watch Tower** Chrome extension. The app runs on the player's PC. It needs no Discord bot or server changes.
 
-**[Download for Windows](https://github.com/flyn28261/the-chronicler-public/releases/latest)** · [First session and troubleshooting](GUIDE.md)
+**[Stable Windows releases](https://github.com/flyn28261/the-chronicler-public/releases/latest)** · [First session and troubleshooting](GUIDE.md)
 
-For a new installation, choose **Chronicler-Public-0.5.2-Windows.zip** under Assets. Extract the full ZIP and run **Start.bat** with 64-bit Python 3.12 installed. Local recording needs no API key. Optional AI processing sends selected content to OpenAI and can incur charges. Get consent before recording.
+**Unsigned development branch.** Extract into a new directory and keep PREVIEW.txt beside Start.bat. This build uses separate test campaigns. It does not replace the stable installation. [Try local AI on Windows](GUIDE.md) · [Preview notes](RELEASE-0.6.0.md)
+
+Choose **Local** for English transcription with whisper.cpp and text with Ollama, **Hybrid** for local speech and paid OpenAI text, or **Cloud** for paid OpenAI processing. Local mode requires separate tool and model downloads. Choose a model drive in Settings. Obtain the group's consent before recording or sharing material.
 
 | Desktop settings (v0.4.6) | Chrome extension (v0.4.6) |
 | --- | --- |
@@ -14,7 +16,7 @@ For a new installation, choose **Chronicler-Public-0.5.2-Windows.zip** under Ass
 
 [Privacy](PRIVACY.md) · [Security and publisher setup](SECURITY.md) · [License](LICENSE)
 
-**Desktop 0.5.2** shows API key and cloud consent status and directs you to missing settings. [Release notes](RELEASE-0.5.2.md) · [Windows packaging](PACKAGING.md). The Watch Tower remains at v0.4.6.
+**Current preview** retains the [0.5.2 API settings changes](RELEASE-0.5.2.md) · [Windows packaging](PACKAGING.md). The Watch Tower remains at v0.4.6.
 
 ## Getting started
 
@@ -56,11 +58,11 @@ Change VERSION in updater.py, run `python build_feed.py "Release notes"` and fol
 - Pause discards incoming audio. Processing of saved blocks may continue. The timer includes pauses. Track timing, gaps and pause metadata accompany the minute WAVs. Order within each block is approximate. Remote voices are mixed.
 - The recorder checkpoints mono audio about every five seconds. Keep at least 1 GB available for four hours with two tracks and more for long campaigns. Restore storage before retrying a failed save. A forced exit can lose any uncommitted audio.
 - After a crash, select the saved session and use Recover audio locally. The app assembles intact checkpoints. Interrupted recordings remain marked for review. Missing or corrupt audio cannot be reconstructed. Older recordings without manifests have limited gap detection.
-- Audio and local data are ordinary unencrypted files in %LOCALAPPDATA%\RPGCompanion\campaigns. Back up with the app closed. Delete unwanted session folders, including their versions and checkpoints, when no longer needed. Avoid sharing a complete campaign folder. API keys are masked and held in memory or read from OPENAI_API_KEY. Do not include keys in support messages.
+- Audio and local data are ordinary unencrypted files in %LOCALAPPDATA%\RPGCompanion\campaigns (preview-campaigns for this preview). Back up with the app closed. Delete unwanted session folders, including their versions and checkpoints, when no longer needed. Avoid sharing a complete campaign folder. API keys are masked and held in memory or read from OPENAI_API_KEY. Do not include keys in support messages.
 
 ## AI processing
 
-Live processing is off by default. After recording, approve cloud processing, supply a separately billed OpenAI API key and choose Process saved audio / retry. Optional rate fields provide a rough estimate based on user-supplied prices, not a billing cap. Silence, reuse, model usage, retries and extra synthesis calls change costs. Review the selected uploads. Text and audio models are editable.
+Live processing is off by default. After recording, use Process saved audio / retry in the selected mode. Only Hybrid and Cloud require cloud consent and a separately billed OpenAI API key. Optional rate fields provide a rough estimate based on user-supplied prices, not a billing cap. Silence, reuse, model usage, retries and extra synthesis calls change costs. Review the selected uploads. Text and audio models are editable.
 
 Session reports use current-session transcripts and explicitly approved Foundry sources. Live minute notes use audio only. Ask AI can use private campaign material when enabled, including imported PDF, TXT and Markdown excerpts and previous summaries. Scanned PDFs need text extraction first. Only import material appropriate to your role.
 

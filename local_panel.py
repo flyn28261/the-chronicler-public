@@ -59,7 +59,9 @@ class Panel:
         cpu.pack(anchor="w")
         app.locked.append((cpu, "normal"))
         bar = row()
+        button(bar, "Test Whisper", lambda: self.setup("Speech test"))
         button(bar, "Test local AI", lambda: self.setup("Test"))
+        bar = row()
         button(bar, "Transcribe locally", self.transcribe)
         button(bar, "Stop Ollama", lambda: app.launch(self.stop))
         self.result = tk.StringVar(value="Test uses generated audio and a sample sentence only.")
@@ -104,13 +106,13 @@ class Panel:
             root = self.folder()
             model = self.model.get()
             exe = self.paths["ollama.exe"]
-            if task != "Whisper":
+            if task in ("Test", "Qwen"):
                 ai.validate_cli(exe, "ollama.exe")
         except ai.LocalError as error:
             messagebox.showwarning("Local AI", str(error))
             return
         speech, text = self.speech(root), self.text(root)
-        if task != "Test":
+        if task in ("Whisper", "Qwen"):
             what = "Whisper Large v3 Turbo from Hugging Face (1.62 GB)" if task == "Whisper" else model + " from Ollama (about 5–10 GB)"
             if not messagebox.askyesno("Download model", f"Download {what} if missing?\n{root}\nNo campaign material is sent. Let the download finish before closing."):
                 return
@@ -128,6 +130,8 @@ class Panel:
                 elif task == "Qwen":
                     self.server.install(root, exe, model, report)
                     report(model + " is installed on the selected drive.")
+                elif task == "Speech test":
+                    ai.probe_speech(speech, report)
                 else:
                     ai.smoke_test(speech, text, model, report)
             except Exception:

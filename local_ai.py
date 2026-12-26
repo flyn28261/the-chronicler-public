@@ -28,17 +28,21 @@ class LocalError(RuntimeError):
 
 
 def require_folder(root):
-    if not root or not root.is_dir() or root.is_symlink() or root.is_junction():
+    if not root or not root.is_absolute():
+        raise LocalError("Choose a local drive in Settings.")
+    if os.name == "nt" and root.drive.startswith("\\\\"):
+        raise LocalError("Choose a local disk, not a network share.")
+    if not root.is_dir() or any(p.is_symlink() or p.is_junction() for p in (root, *root.parents)):
         raise LocalError("Choose an available local drive in Settings.")
     if os.name == "nt":
         import ctypes
-        if root.drive.startswith("\\\\") or ctypes.windll.kernel32.GetDriveTypeW(root.anchor) not in (2, 3):
+        if ctypes.windll.kernel32.GetDriveTypeW(root.anchor) not in (2, 3):
             raise LocalError("Choose a local disk, not a network share.")
     return root
 
 
 def validate_cli(path, expected):
-    if not path or not path.is_absolute() or path.name.lower() != expected or not path.is_file():
+    if not path or not path.is_absolute() or path.name.lower() != expected or not path.is_file() or path.is_symlink():
         raise LocalError("Select the installed " + expected + " in Local AI setup.")
     require_folder(path.parent)
     return path
@@ -256,7 +260,7 @@ def client(mode, speech, responses):
     return SimpleNamespace(mode=mode, audio=SimpleNamespace(transcriptions=speech), responses=responses)
 
 
-def smoke_test(speech, text, model, report):
+def probe_speech(speech, report):
     import wave
     report("Verifying Whisper and decoding a synthetic silent WAV…")
     with tempfile.TemporaryDirectory() as folder:
@@ -266,6 +270,11 @@ def smoke_test(speech, text, model, report):
             stream.writeframes(bytes(32000))
         with wav.open("rb") as stream:
             speech.create(file=stream, model=SPEECH, prompt="", probe=True)
+    report("Whisper decoded the test file. Try a short recording to check speech quality.")
+
+
+def smoke_test(speech, text, model, report):
+    probe_speech(speech, report)
     report("Checking local Qwen generation…")
     text.create(model=model, instructions="Answer briefly in English.",
                 input="A crawler finds a key. What did they find?", max_output_tokens=80)

@@ -68,3 +68,40 @@ class ApiSettings(unittest.TestCase):
         self.client.side_effect = ValueError(self.ui.key.get())
         self.assertIsNone(self.ui.credentials())
         self.assertNotIn(self.ui.key.get(), str(self.warn.call_args))
+
+    def test_local_mode_uses_no_cloud_credentials(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        import local_ai
+        ui = self.ui
+        ui.mode.set("Local")
+        ui.key.set("")
+        ui.local = MagicMock()
+        root = Path(self.enterContext(TemporaryDirectory()))
+        ui.local.folder.return_value = root
+        ui.local.speech.return_value.cli = root / "whisper-cli.exe"
+        ui.local.text.return_value.exe = root / "ollama.exe"
+        for name in ("whisper-cli.exe", "ollama.exe", local_ai.SPEECH):
+            (root/name).touch()
+        result, audio, _ = ui.credentials(audio=True)
+        self.assertEqual(audio, local_ai.SPEECH)
+        self.assertIs(result.responses, ui.local.text.return_value)
+        self.assertIs(result.audio.transcriptions, ui.local.speech.return_value)
+        self.client.assert_not_called()
+
+    def test_hybrid_requires_consent_and_local_audio(self):
+        ui = self.ui
+        ui.mode.set("Hybrid")
+        ui.local = MagicMock()
+        ui.show_local = MagicMock()
+        ui.local.speech.return_value.cli = None
+        self.assertIsNone(ui.credentials(audio=True))
+        self.client.assert_not_called()
+        ui.upload.set(True)
+        self.assertIsNone(ui.credentials(audio=True))
+        ui.show_local.assert_called_once()
+        self.client.return_value.audio.transcriptions.create.assert_not_called()
+        client, _, _ = ui.credentials()
+        self.assertIs(client.responses, self.client.return_value.responses)
+        self.assertIs(client.audio.transcriptions, ui.local.speech.return_value)
+        ui.local.text.assert_not_called()

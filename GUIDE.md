@@ -1,6 +1,33 @@
 # From setup to your first recap
 
-## Install on Windows
+## Try local AI in the 0.6.0 preview
+
+1. Close your normal installation. Extract the development ZIP into its own writable folder. Keep **PREVIEW.txt** next to **Start.bat**. Run **Start.bat** with 64-bit Python 3.12, Tcl/Tk and the Windows Python launcher. The first setup needs internet for the locked Python packages. Skip startup permissions for setup.
+2. Check that the title says **Preview**. This copy uses `%LOCALAPPDATA%\RPGCompanion\preview-campaigns`. Your usual games remain in `campaigns`. Use practice material here. Leave your regular desktop shortcut in place and launch the preview from its own folder.
+3. Choose a campaign and open **Settings → Local AI setup → Choose drive or folder**. Select a writable local disk or directory. The app remembers its **Chronicler Models** subfolder. Changing the selection leaves old downloads and recordings in place. Reconnect an unavailable drive or choose another. Use **Refresh space** to check it.
+4. For transcription, extract the complete [whisper.cpp Windows x64 ZIP](https://github.com/ggml-org/whisper.cpp/releases/download/v1.8.2/whisper-bin-x64.zip) to its own folder. Keep the DLLs beside **whisper-cli.exe**. This is a CPU option. Choose **Select whisper-cli.exe** and approve only the installation you trust. Click **Get Whisper** for Large v3 Turbo weights (about 1.62 GB, requires 3 GiB free), then **Test Whisper**. This checks decoding with generated silence. Test speech separately below.
+5. For local text, install [Ollama for Windows](https://ollama.com/download/windows). Choose **Select ollama.exe**. Look under `%LOCALAPPDATA%\Programs\Ollama` if needed. Keep **qwen3:8b** for the first test. Click **Get Qwen** (7 GiB free required for 8B or 12 GiB for 14B), then **Test local AI**. This checks both engines with sample input. You can skip this step for transcription alone or Hybrid.
+6. **Check GPU** reports a snapshot of NVIDIA memory when available. It does not establish that either engine used the GPU. A GPU-capable Whisper build requires its own compatible dependencies. Select **Use CPU for Whisper** to disable acceleration if needed. Start with post-session processing. Check speed and memory before enabling live processing while playing.
+
+Choose the tools again on each launch. The drive selection persists. Models already on that drive are reused. The Chronicler starts its own Ollama service on the PC for the selected model folder, requests one loaded model at a time and asks Ollama to unload after 60 idle seconds. **Stop Ollama** closes that service. Other installed Ollama services may still be running.
+
+### First local test
+
+With consent, select your Discord playback device and microphone. Keep live processing off. Record one minute, including a made-up fact such as “The party found a silver key at the well.” Click **Stop & finish**. Play back the WAV tracks. Choose **Settings → Local AI setup → Transcribe locally**. This fills missing transcripts only and needs no Qwen model. Check **Transcript** for the fact and names. Never assume a silence test proves the right microphone is selected.
+
+With both engines ready, check that **AI processing** says **Local**. Choose **Process saved audio / retry**, then **Draft player recap**. Review the source choices and compare the results to what was said. Use **Review / copy** before sharing. Drafting does not post to Discord. Local errors do not switch providers. A long recording may take several passes. If a request exceeds the local context, shorten the question or exclude extra references.
+
+### Processing choices
+
+| Mode | Speech | Notes, reports, questions and recaps | OpenAI API |
+| --- | --- | --- | --- |
+| Local | Whisper on your PC | Qwen3 on your PC | Unused |
+| Hybrid | Whisper on your PC | Approved text sent to OpenAI | Paid |
+| Cloud | Approved audio sent to OpenAI | Approved text sent to OpenAI | Paid |
+
+Changing mode clears live processing and cloud consent. Changing campaign also resets recording and Foundry permissions and returns to Local. The startup option for paid live notes explicitly selects Cloud with both permissions. Recording without live AI works without the extra tools.
+
+## Install the stable release on Windows
 
 1. Open the [latest release](https://github.com/flyn28261/the-chronicler-public/releases/latest). Under Assets, choose the Windows ZIP. The two source archives are for developers.
 2. Install 64-bit Python 3.12 with the Python launcher and Tcl/Tk. Extract the ZIP into a writable folder and run **Start.bat**. Keep this folder after updating.
@@ -13,7 +40,7 @@
 
 Get permission from everyone before recording. In **Settings**, choose the playback device used by Discord and your own microphone. The recorder hears other sounds on that playback device too. Silence notifications or use a dedicated output.
 
-Leave paid live processing off to try local recording without an API key. Start a session, speak and have a consenting player answer. Check both meters. Click **Stop & finish**, then **Open session folder** and listen to both WAV tracks before game night.
+Leave live processing off to try local recording without an API key. Start a session, speak and have a consenting player answer. Check both meters. Click **Stop & finish**, then **Open session folder** and listen to both WAV tracks before game night.
 
 ## Pair Foundry in Chrome (optional)
 
@@ -28,7 +55,7 @@ With GM approval, open chrome://extensions, disable older copies, enable Develop
 
 ## Review before sharing
 
-Select the saved session. **Process saved audio / retry** uses the API and may incur charges. Review the cost estimate and sources first. AI processing sends selected material to OpenAI. Check [privacy details](PRIVACY.md) with the group.
+Select the saved session. Check your mode before choosing **Process saved audio / retry**. In Hybrid or Cloud, review the cost estimate and sources before sending approved material to OpenAI. Check [privacy details](PRIVACY.md) with the group.
 
 For a Discord recap, use **Draft player recap**. Verify names, loot, objectives and who knows each detail. Remove private conversations, GM information and unsupported guesses. Copy the reviewed text into Discord yourself.
 
@@ -58,9 +85,3 @@ With the app closed, back up %LOCALAPPDATA%\RPGCompanion\campaigns before replac
 The session heading displays AI work and elapsed time. Recording time remains separate.
 In Review / copy, Edit Markdown retains the original gap list. Preview and Discord messages show a short warning. Hide timestamps affects those two views only.
 Check Reviewed this part for each message before copying it. Copy all is for saving the complete reviewed text elsewhere. Use Copy for Discord for one message at a time.
-
-## Choose local AI storage (development preview)
-
-Go to **Settings → Local AI storage → Choose drive or folder**. Select a writable drive or folder. The app creates a **Chronicler Models** folder there and remembers it for your Windows account. **Refresh space** checks availability and free space. Cancel keeps the previous choice.
-
-This prepares storage for future local models. It does not install models, change OpenAI processing, move existing downloads or relocate recordings and campaigns.

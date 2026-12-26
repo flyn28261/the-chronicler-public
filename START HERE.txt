@@ -1,34 +1,29 @@
-THE CHRONICLER 0.5.2  |  WINDOWS 64-BIT
+THE CHRONICLER 0.6.0  |  WINDOWS LOCAL AI PREVIEW
 
-1. Stop the old recording and close the old app. Keep the old installation.
-   Back up %LOCALAPPDATA%\RPGCompanion\campaigns before opening this version.
-2. Install 64-bit Python 3.12 with Tcl/Tk and the py launcher if needed.
-3. Extract the complete ZIP to a NEW writable folder. Double-click Start.bat.
-   Allow setup to finish. The full ZIP contains the Windows dependency wheels.
-   The command window closes once setup and launch are complete.
-   Keep the tools folder beside Start.bat.
-   After first launch, use The Chronicler shortcut beside Start.bat.
-   For a desktop icon, use Settings > Create desktop shortcut.
-4. Choose your campaign FIRST. Switching campaigns resets permissions.
-   Select Audio & API settings. Confirm recording consent and both devices.
-   Leave paid live processing off for local recording. The API key is optional
-   until you request an AI operation. The selected output records all its sounds.
-5. Follow FOUNDRY START HERE.txt to update The Watch Tower if you use Foundry.
-6. Make a short practice recording with consent. Check mic and output levels.
-   Stop & finish, open the session folder and play BOTH WAV files.
-7. After a real session, use Process saved audio / retry for paid transcription.
-   Review the selected sources and cost estimate. Draft player recap is separate.
-   Review every draft before copying it to Discord. Nothing posts automatically.
+This is an unsigned test build. Keep your existing installation.
+Do not run signing or publishing tools for this preview.
 
-RECOVERY
-Keep the app open if a save fails. Restore disk space and press Retry save.
-After an interruption select the session and choose Recover audio locally.
-Review missing tracks and any partial report. A crash can lose the latest
-unsaved audio. Never delete the pending folder before recovery.
-Read README.md for details. Keep recordings, logs, pairing codes and keys private.
+1. Close The Chronicler. Use Extract All into a NEW writable folder.
+   Keep PREVIEW.txt beside Start.bat. This separates test data from real games.
+2. With 64-bit Python 3.12, Tcl/Tk and the py launcher installed, double-click
+   Start.bat. First setup needs internet for the locked Python packages.
+   Allow setup to finish. The command window should then close.
+3. Verify the title says Preview. Empty sample campaigns are expected.
+   Choose a campaign. Switch to Settings > Local AI setup > Choose drive or
+   folder. The app creates Chronicler Models there. Recordings stay in
+   %LOCALAPPDATA%\RPGCompanion\preview-campaigns.
+4. Follow GUIDE.md to install Whisper and select whisper-cli.exe.
+   Select Get Whisper, then Test Whisper. No API key is required.
+5. For local summaries, install Ollama, select ollama.exe, choose qwen3:8b,
+   then Get Qwen and Test local AI. Downloads need internet and disk space.
+6. Leave live processing off. With consent, record a minute of test speech
+   using your Discord playback device and microphone. Check both tracks.
+   Stop & finish. Under Local AI setup, choose Transcribe locally.
+   Read the Transcript before testing Process saved audio / retry in Local.
+7. To return to your normal games, close this preview and launch your
+   original installation. Keep the two folders separate.
 
-UPDATES
-Use this folder's Start.bat for future launches. In Settings click Check for
-updates. Review the release notes and choose Yes to install and restart.
-Public checks need no GitHub login. A private repository requires read access.
-The publisher verification key is included. Keep this folder intact.
+Hybrid and Cloud use a paid OpenAI API account and require separate consent.
+No Discord server changes are required. Foundry integration is optional.
+Read GUIDE.md for setup links, troubleshooting and local storage details.
+Never share your keys, pairing codes, recordings or private logs.

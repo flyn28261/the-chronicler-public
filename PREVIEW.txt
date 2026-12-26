@@ -1,0 +1,5 @@
+The Chronicler 0.6.0 development preview
+Keep this file beside Start.bat to test with a separate campaign folder.
+Preview recordings and notes go to %LOCALAPPDATA%\RPGCompanion\preview-campaigns.
+The empty example campaigns are expected. See START HERE.txt before testing.
+Do not sign, publish or install this build over an existing installation.

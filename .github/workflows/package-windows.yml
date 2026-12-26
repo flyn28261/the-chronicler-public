@@ -39,6 +39,8 @@ jobs:
       - run: node test_worker.js
       - name: Verify CPU transcription on synthetic speech
         if: github.ref == 'refs/heads/feature/local-ai' && github.event_name == 'push'
+        env:
+          TEST_TURBO: ${{ contains(github.event.head_commit.message, '[test-turbo]') }}
         shell: powershell
         run: |
           Add-Type -AssemblyName System.Speech

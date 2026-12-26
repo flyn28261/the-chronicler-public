@@ -22,10 +22,11 @@ import journal_markup
 import foundry_bridge
 from dashboard import Dashboard
 
+PREVIEW = (updater.HOME / "PREVIEW.txt").is_file()
 ROOT = (
     Path(os.environ.get("LOCALAPPDATA", str(Path.home())))
     / "RPGCompanion"
-    / "campaigns"
+    / ("preview-campaigns" if PREVIEW else "campaigns")
 )
 from recording import Capture, recover
 from evidence import safe_error, gaps
@@ -63,7 +64,7 @@ class App:
         self.devices = {}
         self.active_session = None
         self.ask_running = False
-        root.title("RPG Companion | The Chronicler")
+        root.title("The Chronicler | Preview • Separate test campaigns" if PREVIEW else "RPG Companion | The Chronicler")
         if os.name == "nt":
             try:
                 root.iconbitmap(default=str(shortcut.icon_path(updater.HOME)))

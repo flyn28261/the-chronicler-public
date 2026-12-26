@@ -187,3 +187,46 @@ class Engines(unittest.TestCase):
         self.assertTrue(all(len(t)<12000 for t in payloads))
         for i in range(240):
             self.assertIn(f"minute {i} ", "\n".join(payloads))
+
+    def test_real_loopback_and_streamed_pull(self):
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        import threading
+        calls = []
+        class Endpoint(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):
+                size = int(self.headers.get("Content-Length", 0))
+                body = json.loads(self.rfile.read(size)) if size else None
+                calls.append((self.path, body))
+                responses = {
+                    "/api/tags": [{"models": [{"name": "qwen3:8b"}]}],
+                    "/api/show": [{"model_info": {"general.architecture": "qwen3"}}],
+                    "/api/pull": [{"completed":5, "total":10}, {"status":"success"}],
+                    "/api/chat": [{"done":True, "done_reason":"stop", "message":{"content":"A key."}}]
+                }
+                self.send_response(200)
+                self.end_headers()
+                for value in responses[self.path]:
+                    self.wfile.write(json.dumps(value).encode() + b"\n")
+            do_POST = do_GET
+
+        with HTTPServer(("127.0.0.1", 0), Endpoint) as endpoint:
+            self.server.port = endpoint.server_port
+            self.server.process = MagicMock()
+            self.server.process.poll.return_value = None
+            thread = threading.Thread(target=endpoint.serve_forever, args=(.02,), daemon=True)
+            thread.start()
+            try:
+                with patch.object(self.server, "start"), patch.dict(os.environ, {"HTTP_PROXY":"http://127.0.0.1:1"}):
+                    progress = []
+                    self.server.request("pull", {"model":self.model},progress=progress.append)
+                    response = self.text.create(model=self.model, instructions="Brief", input="Loot?", max_output_tokens=20)
+                    self.assertEqual(response.output_text, "A key.")
+                    self.assertIn("50%",progress[0])
+                    self.assertEqual([p for p,_ in calls],["/api/pull","/api/tags","/api/show","/api/chat"])
+                    self.assertEqual(calls[-1][1]["messages"][1]["content"],"Loot?")
+            finally:
+                endpoint.shutdown()
+                thread.join(2)

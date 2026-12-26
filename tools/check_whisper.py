@@ -1,7 +1,9 @@
-"""Isolated Windows CPU integration check using synthetic speech and tiny.en."""
+"""Isolated Windows CPU integration check using synthetic speech."""
 from pathlib import Path
 import hashlib
+import os
 import sys
+import contextlib
 import tempfile
 import urllib.request
 import zipfile
@@ -27,11 +29,15 @@ def check(wav):
         with zipfile.ZipFile(archive) as z:
             z.extractall(root)
         cli, = root.rglob("whisper-cli.exe")
-        with patch.multiple(ai, SPEECH=MODEL, SHA=MODEL_SHA, URL=ai.URL.replace(ai.SPEECH, MODEL)):
+        turbo = os.getenv("TEST_TURBO") == "true"
+        print("Checking", ai.SPEECH if turbo else MODEL, flush=True)
+        config = dict(SPEECH=MODEL, SHA=MODEL_SHA, URL=ai.URL.replace(ai.SPEECH, MODEL))
+        with patch.multiple(ai, **config) if not turbo else contextlib.nullcontext():
             ai.download_speech(root, print)
             model = ai.Speech(root, cli, True)
             campaign = core.create_campaign(root, "Demo", "Player", "Fantasy")
-            text = core.transcribe(ai.client("Local", model, None), MODEL, campaign, wav)
+            ai.probe_speech(model, print)
+            text = core.transcribe(ai.client("Local", model, None), ai.SPEECH, campaign, wav)
             print("Synthetic transcription", text)
             if not any(word in text.casefold() for word in ("silver", "castle", "key")):
                 raise AssertionError("Could not recognize the sample sentence")
