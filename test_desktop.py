@@ -17,6 +17,13 @@ class Desktop(unittest.TestCase):
                         with patch.object(app.filedialog, "askdirectory", return_value=""):
                             ui.storage_picker.invoke()
                         self.assertEqual(app.model_storage.current(), Path(d)/"Chronicler Models")
+                    self.assertEqual(ui.mode.get(), "Local")
+                    ui.mode.set("Hybrid")
+                    ui.upload.set(True)
+                    ui.live.set(True)
+                    ui.mode.set("Cloud")
+                    self.assertFalse(ui.upload.get())
+                    self.assertFalse(ui.live.get())
                     ui.key.set("")
                     self.assertIn("No API key", ui.api_status.get())
                     ui.key.set("test-placeholder")

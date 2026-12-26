@@ -14,6 +14,7 @@ class ApiSettings(unittest.TestCase):
             import app
         ui = self.ui = app.App.__new__(app.App)
         root = self.root = tk.Tcl()
+        ui.mode = tk.StringVar(root, "Cloud")
         ui.upload = tk.BooleanVar(root)
         ui.key = tk.StringVar(root, "private-placeholder")
         ui.text_model = tk.StringVar(root, "text")

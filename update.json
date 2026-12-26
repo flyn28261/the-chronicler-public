@@ -1,7 +1,7 @@
 {
   "format": 1,
-  "version": "0.5.2",
-  "notes": "Pair Foundry VTT from the session controls. See API key and cloud consent status in Settings. AI actions highlight missing fields. Local recording remains key-free.",
+  "version": "0.6.0",
+  "notes": "Local AI preview. Choose Local, Hybrid or Cloud, model storage and local transcription. Optional tools and model downloads required.",
   "files": {
     "Foundry_Companion/capture.js": "accb46b5d8e4368b7f9905844f0040a45ff5c3fe6506ee799d6ad6e5a8192dd0",
     "Foundry_Companion/manifest.json": "d249795c7dd315a32d75e31ea1f6eadb50858b5026f8c8f90b715cbfd6504741",
@@ -9,15 +9,17 @@
     "Foundry_Companion/popup.html": "cab50736dfbca01e922bc3c85f127e18d279087ec74421ef85e36a72a16b52d4",
     "Foundry_Companion/popup.js": "fa343fe8f6fbaeb75f9c6ea11ff0daca2fe5865bdb3388385d071492b548119e",
     "Foundry_Companion/worker.js": "2ff002412407a7260a8c9018bd7cdb0b826cc5865dada9dbdbad995830dac6da",
-    "app.py": "308eb9b44f9d53451f37efb2793cc078e1a675113b6d045c868ef83ed54f26f5",
+    "app.py": "97461febff640d55b156e71bd3f46240b93c4c7a6407736e88b39a954bc30c57",
     "chronicler_icon.py": "f5901692524ed34c7e1d4225a858310cd025a3eb18525e5e551fa3fa0ea27841",
-    "core.py": "a4b16996e10e1f6469f8f70ecc8e14816f3a2f2b5eeb88e529ebf3aa5b7ea04e",
+    "core.py": "90e72af86f00b1209228079da36efe0f41d1c4ad616acc16f34b4f4025355010",
     "cosmere_rows.py": "845d9de3fea0670c08cd1f3102b46db56a532d6c85a567ef36e3c0697c014138",
     "dashboard.py": "2139000c05ac63ba235bac43d47d83204dc6da71a50613f52f9eeab69a35b947",
-    "evidence.py": "90a5f8f9852ac45c9ac54b7eda5dc40b232d5c142489818d8ce0a0f2d1e22d3c",
+    "evidence.py": "c6a722673e8ba8ea71fbf79dcd37d94a0cb1cb6a52a4552fa3ebebc415d65463",
     "foundry_bridge.py": "b430f15331528d66bb59d8e402049d557b659534e3d8a900199c8c19dabd8721",
     "journal_markup.py": "d9b9f5507ea20e67ad3aef42908b3da8a8a5b6b24f346bb2b24ed1dd257667c4",
     "launcher.py": "030d41ee853826a67fb5338c6bb912cdd1f0334495ee910ba98091f1dc8b08bd",
+    "local_ai.py": "7abbeb05a4c3301d2f37ab5c53b0d05131d76106e35d02c49a551153218ef731",
+    "local_panel.py": "b1c6da5aa92bb1a8aa1d5d0429e31e9b069bee0f5868fe80d44ce83269c1753e",
     "model_storage.py": "18c5eb02dac2759d4d118e9bb8450e9b603ee44d725963b90e0b0da967a150cc",
     "recap_review.py": "b54f1833dd34e47987094de2ea61c3e14a970cf01d721a3a4ae2107fc6778b73",
     "recording.py": "dcb8673d892f6be8ae8a194c1e9f95addca137d0ed126aaca42c66b766fd5cea",
@@ -25,7 +27,7 @@
     "shortcut.py": "d9938ddd5f1daba221fef5daf2afa21a816b06e01ac723da95270e0ba5b58b6e",
     "sound_check.py": "7db54f139e0bf86990d1a72111ab5f7d3206afc4bd77001de7ac92f9df4761e2",
     "structured_data.py": "6e74426e71c186872fa42903daeaf5a8f97e0b5e6af967800814d285576e37c3",
-    "updater.py": "7fd7698ee0faf49ca892dcfe857bbd17273a8a424234532397db49ec298fd83b",
+    "updater.py": "05bc95c9d94ad1d7d1c3d34adce7d3ab95905df79225552fa71b5a2f24826217",
     "windows.lock": "f7909f400dd149b6098e93cbda1cccfeb7da35103b12b1a68f83f0f097c7838c"
   }
 }

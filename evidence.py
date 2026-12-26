@@ -86,6 +86,9 @@ def banner(session, partial):
 
 
 def safe_error(error):
+    from local_ai import LocalError
+    if isinstance(error, LocalError):
+        return str(error)
     name = type(error).__name__
     if name in ("AuthenticationError", "PermissionDeniedError"):
         return "API access denied. Check your key and model permissions."

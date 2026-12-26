@@ -16,6 +16,8 @@ import shortcut
 import subprocess
 import sound_check, recap_review
 import model_storage
+import local_ai
+import local_panel
 import journal_markup
 import foundry_bridge
 from dashboard import Dashboard
@@ -28,6 +30,22 @@ ROOT = (
 from recording import Capture, recover
 from evidence import safe_error, gaps
 import shutil, json
+
+
+def text_route(mode):
+    return "on this PC" if mode == "Local" else "with OpenAI"
+
+
+def audio_route(mode):
+    return "with OpenAI (paid)" if mode == "Cloud" else "on this PC"
+
+
+def processing_notice(mode):
+    if mode == "Local":
+        return "Only this PC. No OpenAI charge or automatic fallback."
+    if mode == "Hybrid":
+        return "Audio stays here. Text, including transcripts, goes to OpenAI. Multiple paid calls possible."
+    return "Audio and text go to OpenAI. Multiple paid calls possible."
 
 
 class App:
@@ -444,6 +462,17 @@ class App:
         ttk.Label(updates,textvariable=self.update_status,wraplength=550,justify="left").pack(anchor="w",pady=5)
         ttk.Separator(updates).pack(fill="x", pady=6)
         ttk.Label(updates,text="Audio & API settings",style="Title.TLabel").pack(anchor="w")
+        self.mode = tk.StringVar(value="Local")
+        modes = ttk.Frame(updates)
+        modes.pack(anchor="w", pady=4)
+        ttk.Label(modes, text="AI processing  ").pack(side="left")
+        choice = ttk.Combobox(modes, textvariable=self.mode, state="readonly",
+                              values=local_ai.MODES, width=10)
+        choice.pack(side="left")
+        self.locked.append((choice, "readonly"))
+        self.btn(modes, "Local AI setup", self.show_local)
+        self.mode_hint = tk.StringVar()
+        ttk.Label(updates, textvariable=self.mode_hint, wraplength=550).pack(anchor="w")
         self.upload = tk.BooleanVar()
         self.key = tk.StringVar(value=os.getenv("OPENAI_API_KEY", ""))
         self.text_model = tk.StringVar(value=core.DEFAULT_TEXT)
@@ -490,11 +519,11 @@ class App:
             [
                 ("Everyone has agreed to audio recording.", self.consent),
                 (
-                    "Everyone has agreed to audio / relevant notes being sent to OpenAI.",
+                    "Everyone agrees to OpenAI receiving text in Hybrid or audio and text in Cloud.",
                     self.upload,
                 ),
                 (
-                    "Process during the session (paid API; turn off for local recording only).",
+                    "Process live in the selected mode. Hybrid and Cloud may incur charges.",
                     self.live,
                 ),
             ],
@@ -547,17 +576,12 @@ class App:
         ]:
             ttk.Label(settings, text=title).grid(row=row, column=0, sticky="w")
             ttk.Entry(settings, textvariable=var).grid(row=row, column=1, sticky="ew")
-        storage = ttk.LabelFrame(settings, text="Local AI storage", padding=10)
-        storage.grid(row=18, column=0, columnspan=2, sticky="ew", pady=12)
-        self.storage_status = tk.StringVar(value=model_storage.status())
-        ttk.Label(storage, textvariable=self.storage_status, wraplength=520).pack(anchor="w")
-        ttk.Label(storage, text="Choose a drive or folder for future model downloads. "
-                  "Existing files stay where they are. Local processing is not enabled by this setting.",
-                  wraplength=520).pack(anchor="w", pady=5)
-        buttons = ttk.Frame(storage)
-        buttons.pack(anchor="w")
-        self.storage_picker = self.btn(buttons, "Choose drive or folder", self.pick_model_drive, True)
-        self.btn(buttons, "Refresh space", lambda: self.storage_status.set(model_storage.status()))
+        local_frame = ttk.Frame(settings)
+        local_frame.grid(row=18, column=0, columnspan=2, sticky="ew", pady=10)
+        self.local = local_panel.Panel(self, local_frame)
+        self.local_frame = local_frame
+        self.mode.trace_add("write", self.change_mode)
+        self.change_mode()
         ft = ttk.Frame(self.tabs, padding=12)
         self.tabs.add(ft, text="Foundry")
         ttk.Label(
@@ -722,6 +746,10 @@ class App:
                 elif kind.startswith("update_"):
                     self.update_event(kind,val)
                     if self.restart_requested:return
+                elif kind == "local_result":
+                    self.local.result.set(val)
+                    self.status.set(val)
+                    self.storage_status.set(model_storage.status())
                 elif kind == "status":
                     self.status.set(val)
                 elif kind == "error":
@@ -814,14 +842,32 @@ class App:
         elif os.name == "nt":
             threading.Thread(target=work, daemon=True).start()
 
+    def show_local(self):
+        self.tabs.select(4)
+        self.api_canvas.update_idletasks()
+        self.api_canvas.yview_moveto(self.local_frame.winfo_y() /
+                                    max(1, self.local_frame.master.winfo_height()))
+
+    def change_mode(self, *_):
+        self.upload.set(False)
+        self.live.set(False)
+        self.mode_hint.set({
+            "Local": "Whisper and Ollama on this PC. OpenAI fields below are unused.",
+            "Hybrid": "Whisper on this PC. Approved text goes to OpenAI for paid processing.",
+            "Cloud": "Approved audio and text go to OpenAI for paid processing."
+        }[self.mode.get()])
+        self.status.set(self.mode.get() + " AI selected. Live processing is off.")
+
     def pick_model_drive(self):
         folder = filedialog.askdirectory(parent=self.root, mustexist=True,
             title="Choose where to store the Chronicler Models folder")
         if not folder:
             return
         try:
+            local_ai.require_folder(Path(folder))
+            self.local.server.stop()
             model_storage.select(folder)
-        except (OSError, ValueError):
+        except (OSError, ValueError, local_ai.LocalError):
             messagebox.showwarning("Local AI storage",
                 "Could not save this location. Choose a writable drive or folder. "
                 "Your previous choice is unchanged.", parent=self.root)
@@ -960,7 +1006,7 @@ class App:
                 "GM has approved read-only capture of visible Foundry information.",
                 foundry,
             ),
-            ("Process during sessions using paid API (optional).", live),
+            ("Use paid Cloud mode for live notes (requires both consents).", live),
         ]:
             ttk.Checkbutton(frame, text=label, variable=var).pack(anchor="w", pady=3)
         ttk.Label(
@@ -975,7 +1021,8 @@ class App:
 
         def apply():
             self.consent.set(recording.get())
-            self.upload.set(upload.get())
+            self.mode.set("Cloud" if live.get() and upload.get() and recording.get() else "Local")
+            self.upload.set(upload.get() and self.mode.get() == "Cloud")
             self.live.set(live.get() and upload.get() and recording.get())
             self.foundry_enabled.set(foundry.get())
             dialog.destroy()
@@ -1016,6 +1063,7 @@ class App:
             self.foundry_status.set("Foundry unavailable: " + safe_error(e))
 
     def select_campaign(self):
+        self.mode.set("Local")
         self.bridge.close()
         self.pair_code.set("")
         for var in (
@@ -1338,6 +1386,34 @@ class App:
         messagebox.showwarning("Audio & API settings", message)
 
     def credentials(self, *, audio=False):
+        mode = self.mode.get()
+        if mode == "Cloud":
+            return self.cloud_credentials(audio=audio)
+        if mode not in ("Local", "Hybrid"):
+            return None
+        if mode == "Hybrid":
+            cloud = self.cloud_credentials(audio=False)
+            if not cloud:
+                return None
+            responses, model = cloud[0].responses, cloud[2]
+        try:
+            root = self.local.folder()
+            speech = self.local.speech(root)
+            has_audio = bool(speech.cli and speech.cli.is_file() and (root / local_ai.SPEECH).is_file())
+            if audio and not has_audio:
+                raise local_ai.LocalError("Select whisper-cli.exe and download Whisper first.")
+            if mode == "Local":
+                responses = self.local.text(root)
+                local_ai.validate_cli(responses.exe, "ollama.exe")
+                model = self.local.model.get()
+            client = local_ai.client(mode, speech, responses)
+            return client, local_ai.SPEECH if has_audio else "", model
+        except local_ai.LocalError as exc:
+            self.show_local()
+            messagebox.showwarning("Local AI setup", str(exc))
+            return None
+
+    def cloud_credentials(self, *, audio=False):
         if not self.upload.get():
             return self.api_warning(self.upload, "Cloud consent is off. Only check the OpenAI consent box if everyone agrees to sharing the selected material.")
         key = self.key.get().strip()
@@ -1544,6 +1620,13 @@ class App:
             )
         )
 
+    def missing_speech(self):
+        if self.mode.get() == "Cloud":
+            self.api_warning(self.audio_model, "Enter an audio model for transcription.")
+        else:
+            self.show_local()
+            messagebox.showwarning("Local AI setup", "Select whisper-cli.exe and download Whisper first.")
+
     def retry(self):
         s = self.session()
         p = self.campaign()
@@ -1572,18 +1655,20 @@ class App:
                 with wave.open(str(file), "rb") as src:
                     minutes += src.getnframes() / src.getframerate()
         if minutes and not creds[1]:
-            self.api_warning(self.audio_model, "Enter an audio model for transcription.")
+            self.missing_speech()
             return
-        estimate = "Set both estimated rates in Settings for a dollar estimate."
-        if self.audio_rate.get().strip() and self.note_rate.get().strip():
+        mode = self.mode.get()
+        estimate = processing_notice(mode)
+        billable = minutes if mode == "Cloud" else 0
+        if mode != "Local" and (not billable or self.audio_rate.get().strip()) and self.note_rate.get().strip():
             try:
-                total = core.estimate(minutes, self.audio_rate.get(), len(prefixes)+1, self.note_rate.get())
+                total = core.estimate(billable, self.audio_rate.get() if billable else "0", len(prefixes)+1, self.note_rate.get())
             except ValueError as e:
                 messagebox.showwarning("Estimated cost",str(e))
                 return
-            estimate = f"Rough estimate ${total:.2f} before cache, silence, retries and extra synthesis calls."
+            estimate += f"\nRough estimate ${total:.2f} before cache, silence, retries and extra synthesis calls."
         if not messagebox.askokcancel(
-            "Paid processing",
+            mode + " processing",
             f"Up to {minutes:.1f} new audio minutes, {len(prefixes)} blocks and a final report.\nFoundry sources: "
             + (", ".join(sorted(kinds)) or "none")
             + "\n"
@@ -1624,7 +1709,7 @@ class App:
                         s, kinds=kinds, exclude_historical_chat=True
                     )
                 )
-            if len(observed) > 55000:
+            if len(observed) > core.batch_size(c):
                 observed = core.reduce_evidence(
                     c,
                     m,
@@ -1665,11 +1750,12 @@ class App:
         c, a, m = creds
         wavs = [w for w in sorted(s.glob("*.wav"))
                 if not core.read(w.with_suffix(".transcript.txt")).strip()]
+        mode = self.mode.get()
         if wavs and messagebox.askyesno("Transcribe for player recap",
-                f"{len(wavs)} audio files have no transcript. Include these files in paid processing? "
+                f"{len(wavs)} audio files have no transcript. Transcribe them {audio_route(mode)}? "
                 "No keeps existing transcripts only."):
             if wavs and not a:
-                self.api_warning(self.audio_model, "Enter an audio model for transcription.")
+                self.missing_speech()
                 return
             minutes = 0
             for file in wavs:
@@ -1682,23 +1768,24 @@ class App:
                 f"{len(missing)} coverage issues. Recover audio locally first if possible. Continue with a marked partial draft?"):
             return
         include_foundry = bool(foundry_bridge.records(s)) and messagebox.askyesno(
-            "Recap evidence", "Send approved player-visible chat and combat to OpenAI for this recap? "
+            "Recap evidence", f"Use approved player-visible chat and combat {text_route(mode)} for this recap? "
             "Choose No for transcripts only. Private sheet sections are excluded.")
         if not wavs and not include_foundry and not core.transcript(s).strip():
             messagebox.showinfo("No sources","Select a session with audio or transcripts, or approve visible Foundry events.")
             return
         sources = "Transcripts and approved chat/combat" if include_foundry else "Transcripts only"
-        price = "Set optional rates in Settings for a rough cost."
-        if self.note_rate.get().strip() and (not minutes or self.audio_rate.get().strip()):
+        price = processing_notice(mode)
+        billable = minutes if mode == "Cloud" else 0
+        if mode != "Local" and self.note_rate.get().strip() and (not billable or self.audio_rate.get().strip()):
             try:
-                total = core.estimate(minutes, self.audio_rate.get(), 1, self.note_rate.get())
-                price = f"Rough estimate ${total:.2f} for audio and one text call. Extra calls and retries cost more."
+                total = core.estimate(billable, self.audio_rate.get() if billable else "0", 1, self.note_rate.get())
+                price += f"\nRough estimate ${total:.2f} for audio and one text call. Extra calls and retries cost more."
             except ValueError as e:
                 messagebox.showwarning("Estimated cost",str(e))
                 return
-        if not messagebox.askokcancel("Paid session recap",
+        if not messagebox.askokcancel(mode + " session recap",
                 f"{s.name}\n{sources}. New audio up to {minutes:.1f} minutes.\n{price}\n"
-                "Send these sources to OpenAI? Long sessions may require multiple paid calls. "
+                "Continue with this recap? "
                 "Previous sessions, campaign references and private reports are excluded."):
             return
 
@@ -1727,6 +1814,7 @@ class App:
             )
             return
         self.bridge.close()
+        self.local.server.stop()
         self.root.destroy()
 
 
@@ -1743,6 +1831,9 @@ if __name__ == "__main__":
         if ui.check_on_launch.get():
             dialog.bind("<Destroy>", lambda event: root.after_idle(lambda: ui.check_updates(automatic=True)) if event.widget is dialog else None)
     root.after_idle(on_start)
-    root.mainloop()
+    try:
+        root.mainloop()
+    finally:
+        ui.local.server.stop()
     if ui.restart_requested:
         raise SystemExit(updater.launcher.RESTART)
