@@ -8,6 +8,9 @@ on:
     paths:
       - '.github/workflows/package-windows.yml'
       - 'tools/package_windows.py'
+      - 'tools/check_whisper.py'
+      - 'test_local_ai.py'
+      - 'test_api_settings.py'
       - 'Start.bat'
       - 'tools/windowed.py'
       - 'test_windowed.py'
@@ -34,6 +37,19 @@ jobs:
       - run: python -m pip check
       - run: python -m unittest discover
       - run: node test_worker.js
+      - name: Verify CPU transcription on synthetic speech
+        if: github.ref == 'refs/heads/feature/local-ai' && github.event_name == 'push'
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Speech
+          $voice = New-Object System.Speech.Synthesis.SpeechSynthesizer
+          $wav = Join-Path $env:RUNNER_TEMP 'sample.wav'
+          $format = [System.Speech.AudioFormat.SpeechAudioFormatInfo]::new(16000, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)
+          try {
+            $voice.SetOutputToWaveFile($wav, $format)
+            $voice.Speak("The party found a silver key. The key opens the castle gate.")
+          } finally { $voice.Dispose() }
+          python tools/check_whisper.py "$wav"
       - name: Check publisher, tag, files and dependency hashes
         if: github.event_name != 'push' || hashFiles('release-public.json') != ''
         env:
