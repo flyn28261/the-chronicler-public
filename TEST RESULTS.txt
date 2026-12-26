@@ -1,3 +1,20 @@
+The Chronicler v0.6.0 Windows development preview
+
+Desktop checks on the local AI branch
+https://github.com/flyn28261/the-chronicler-public/actions/runs/51999125669
+127 tests were discovered. Two POSIX-only launcher tests are skipped on
+Windows. The Watch Tower worker checks use a simulated Chrome environment.
+The unit tests use fabricated data and simulated AI responses.
+
+Real CPU test on Windows
+https://github.com/flyn28261/the-chronicler-public/actions/runs/51998789257
+The whisper.cpp x64 executable with the tiny.en test model recognized
+the synthetic sentence about the silver key and the castle gate.
+
+This preview is unsigned. Hardware acceleration, real Discord capture,
+multi-hour live performance and recap accuracy need a PC trial.
+Older results below refer only to their named release.
+
 The Chronicler v0.5.1 with The Watch Tower v0.4.6
 
 The signed manifest covers 23 runtime files. The signature was verified

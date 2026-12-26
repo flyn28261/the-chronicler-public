@@ -6,7 +6,8 @@ Do not run signing or publishing tools for this preview.
 1. Close The Chronicler. Use Extract All into a NEW writable folder.
    Keep PREVIEW.txt beside Start.bat. This separates test data from real games.
 2. With 64-bit Python 3.12, Tcl/Tk and the py launcher installed, double-click
-   Start.bat. First setup needs internet for the locked Python packages.
+   Start.bat. The preview artifact includes locked Python packages.
+   A GitHub source ZIP downloads these packages during first setup.
    Allow setup to finish. The command window should then close.
 3. Verify the title says Preview. Empty sample campaigns are expected.
    Choose a campaign. Switch to Settings > Local AI setup > Choose drive or

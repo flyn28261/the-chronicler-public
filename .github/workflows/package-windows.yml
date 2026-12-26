@@ -9,6 +9,7 @@ on:
       - '.github/workflows/package-windows.yml'
       - 'tools/package_windows.py'
       - 'tools/check_whisper.py'
+      - 'tools/preview_windows.py'
       - 'test_local_ai.py'
       - 'test_api_settings.py'
       - 'Start.bat'
@@ -55,6 +56,17 @@ jobs:
       - name: Verify real Qwen generation on synthetic text
         if: github.ref == 'refs/heads/feature/local-ai' && github.event_name == 'push' && contains(github.event.head_commit.message, '[test-qwen]')
         run: python tools/check_ollama.py
+      - name: Smoke test isolated preview
+        if: github.ref == 'refs/heads/feature/local-ai' && github.event_name == 'push'
+        run: python tools/preview_windows.py
+      - name: Save temporary test build
+        if: github.ref == 'refs/heads/feature/local-ai' && github.event_name == 'push'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Chronicler-0.6.0-Windows-Preview
+          path: preview/
+          if-no-files-found: error
+          retention-days: 7
       - name: Check publisher, tag, files and dependency hashes
         if: github.event_name != 'push' || hashFiles('release-public.json') != ''
         env:

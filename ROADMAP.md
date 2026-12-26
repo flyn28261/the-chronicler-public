@@ -41,7 +41,18 @@ Target workflow: confirm permissions, pair Foundry if desired, check audio, reco
 - [ ] Offer opt-in secure key storage.
 - [x] Estimate processing costs before upload.
 
-## v0.6 — Foundry
+## 0.6.0 local processing preview
+
+- [x] Choose a local model drive and show available space.
+- [x] Separate test campaigns from regular sessions in the preview.
+- [x] Support local transcription, local Qwen text and optional Hybrid text processing.
+- [x] Keep local-only failures local and expose standalone transcription.
+- [ ] Measure speed and memory use during a real Windows session with Foundry and Discord.
+- [ ] Compare a player recap with the original, checking name spelling and GM-only details.
+- [ ] Verify optional GPU acceleration on a physical PC.
+- [ ] Review changes and sign before public distribution.
+
+## Foundry follow-up
 
 - [ ] Improve character synchronization.
 - [ ] Remember a character per campaign.
@@ -83,7 +94,7 @@ Target workflow: confirm permissions, pair Foundry if desired, check audio, reco
 - [ ] Back up and restore campaigns.
 - [x] Add desktop update checks and installation with confirmation (v0.4.5).
 - [ ] Package a standalone Windows installer.
-- [ ] Offer offline transcription.
+- [x] Offer offline transcription after model setup in the 0.6.0 preview.
 
 ## Validation still needed
 
