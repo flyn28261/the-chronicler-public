@@ -52,6 +52,9 @@ jobs:
             $voice.Speak("The party found a silver key. The key opens the castle gate.")
           } finally { $voice.Dispose() }
           python tools/check_whisper.py "$wav"
+      - name: Verify real Qwen generation on synthetic text
+        if: github.ref == 'refs/heads/feature/local-ai' && github.event_name == 'push' && contains(github.event.head_commit.message, '[test-qwen]')
+        run: python tools/check_ollama.py
       - name: Check publisher, tag, files and dependency hashes
         if: github.event_name != 'push' || hashFiles('release-public.json') != ''
         env:
